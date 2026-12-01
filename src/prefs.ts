@@ -48,9 +48,18 @@ function prefsFile(): string {
 
 function sanitize(raw: unknown): Prefs {
   const obj = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  const skills = Array.isArray(obj.outputSkills)
+  let skills = Array.isArray(obj.outputSkills)
     ? (obj.outputSkills as unknown[]).filter((k): k is OutputKind => OUTPUT_KINDS.includes(k as OutputKind))
     : [...DEFAULT_PREFS.outputSkills]
+  // 升级迁移：1.5.1 及之前存的是旧五类；用户没自定义过（恰好等于旧默认集）时，
+  // 新类型「发芽」跟随新默认一起启用。自定义过的名单原样尊重。
+  const OLD_DEFAULT: OutputKind[] = ['insight', 'minutes-company', 'minutes-investor', 'review', 'qa']
+  if (
+    skills.length === OLD_DEFAULT.length &&
+    OLD_DEFAULT.every((k) => skills.includes(k))
+  ) {
+    skills = [...skills, 'sprout']
+  }
   return {
     provider: typeof obj.provider === 'string' ? obj.provider : '',
     model: typeof obj.model === 'string' ? obj.model : '',

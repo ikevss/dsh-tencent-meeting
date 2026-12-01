@@ -224,6 +224,15 @@ export function Maximize(p: IconProps): React.ReactElement {
   )
 }
 
+/** 全屏进入：四角向外（与宿主「全屏」语义一致的 expand 风格） */
+export function Expand(p: IconProps): React.ReactElement {
+  return (
+    <Svg {...p}>
+      <path d="M6 3.2H3.2V6M10 3.2h2.8V6M6 12.8H3.2V10M10 12.8h2.8V10" />
+    </Svg>
+  )
+}
+
 export function Settings(p: IconProps): React.ReactElement {
   return (
     <Svg {...p} viewBox="0 0 24 24">

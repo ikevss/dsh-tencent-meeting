@@ -353,12 +353,16 @@ function SwitchRow(props: {
 
 function skillDesc(kind: OutputKind): string {
   switch (kind) {
+    case 'insight':
+      return '分析这场会的沟通方式：冲突、占比、倾听与引导。'
     case 'minutes-company':
       return '站在主办方立场整理结论、已确认事项与待办。'
     case 'minutes-investor':
       return '站在与会投资人立场抓数据、增长与风险。'
     case 'review':
       return '复盘会开得怎么样，给下一场的具体改动。'
+    case 'sprout':
+      return '多学科深挖这场会：洞见、故事与创作视角，产出精致 HTML。'
     default:
       return '把被问到的问题与回答整理成可复用的清单。'
   }

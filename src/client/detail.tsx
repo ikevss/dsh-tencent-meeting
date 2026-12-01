@@ -21,6 +21,7 @@ import { OUTPUT_KINDS, OUTPUT_LABELS, emptyStates, formatAbsoluteRange, formatMe
 import * as api from './lib/api'
 import { errorText } from './lib/api'
 import { markdownToHtmlDocument, renderMarkdown } from './lib/markdown'
+import { buildReportHtml } from './lib/report'
 import { PasteDialog } from './paste-dialog'
 import { AutoTextarea, Banner, Badge, Button, Card, CardHeader, Empty, Field, IconButton, Input, KeyValues, LoadingRow, RevealMore, SkeletonRows, Spinner, useReveal } from './ui/base'
 import { Dialog, Select, Switch, TabList, TabsContent, TabsRoot } from './ui/radix'
@@ -34,7 +35,7 @@ import {
   ListCheck,
   Microphone,
   MoreHorizontal,
-  Maximize,
+  Expand,
   Pen,
   Play,
   Plus,
@@ -446,7 +447,8 @@ export function Detail(props: DetailProps): React.ReactElement {
           </IconButton>
         )}
         <div className="tm-grow tm-stack" style={{ gap: 0 }}>
-          {/* 标题可点：改标题（即将开始同步腾讯，历史只改本机） */}
+          {/* 标题可点：改标题（即将开始同步腾讯，历史只改本机）。铅笔图标已按用户要求移除，
+              可发现性交给 hover 下划线 + 原生 tooltip，不占标题栏视觉。 */}
           <button
             type="button"
             className="tm-title-edit"
@@ -458,7 +460,6 @@ export function Detail(props: DetailProps): React.ReactElement {
             title="点击修改标题"
           >
             <span className="tm-detail-title">{brief?.subject || '（正在取会议信息）'}</span>
-            <Pen size={12} />
           </button>
           <div className="tm-detail-meta">
             {brief ? <span>{formatAbsoluteRange(brief.startTime, brief.endTime)}</span> : null}
@@ -474,9 +475,12 @@ export function Detail(props: DetailProps): React.ReactElement {
               入会
             </Button>
           ) : null}
-          <Button size="sm" variant="ghost" onClick={() => void copyInvite()} icon={<Copy size={13} />}>
-            复制邀请
-          </Button>
+          {/* 复制邀请只对未结束的会有意义：结束即成历史，邀请文案没有再发的场景（用户要求） */}
+          {!ended ? (
+            <Button size="sm" variant="ghost" onClick={() => void copyInvite()} icon={<Copy size={13} />}>
+              复制邀请
+            </Button>
+          ) : null}
           <div className="tm-menu-wrap">
             <IconButton label="更多操作" onClick={() => setMenuOpen((v) => !v)}>
               <MoreHorizontal size={16} />
@@ -1595,9 +1599,15 @@ function OutputDoc(props: {
 
   const outText = out?.text ?? ''
 
-  /** 成品 HTML（导出与「在浏览器打开」共用同一份，避免两处样式不一致） */
+  /**
+   * 成品 HTML：报告排版 + 图表都在这一层生成，导出 / 浏览器打开 / 全屏预览共用同一份。
+   * 发芽报告是例外：存的就是一份完整 HTML（模板由模型填充），直接用，不再过报告排版层。
+   */
   const docHtml = React.useMemo(
-    () => markdownToHtmlDocument(out?.text ?? '', OUTPUT_LABELS[kind], { generatedAt: out?.generatedAt }),
+    () =>
+      kind === 'sprout'
+        ? out?.text ?? ''
+        : buildReportHtml(out?.text ?? '', kind, { generatedAt: out?.generatedAt, embedded: true }),
     [out, kind]
   )
 
@@ -1648,7 +1658,7 @@ function OutputDoc(props: {
         <div className="tm-row" style={{ gap: 4 }}>
           <Badge tone="ok">已生成</Badge>
           <IconButton label="全屏" onClick={props.onPreview}>
-            <Maximize size={15} />
+            <Expand size={15} />
           </IconButton>
           <div className="tm-menu-wrap">
             <IconButton label="更多" onClick={() => setMenuOpen((v) => !v)}>
@@ -1662,9 +1672,11 @@ function OutputDoc(props: {
                 <button type="button" role="menuitem" className="tm-popmenu-item" onClick={() => { setMenuOpen(false); downloadHtml() }}>
                   导出 HTML
                 </button>
-                <button type="button" role="menuitem" className="tm-popmenu-item" onClick={() => { setMenuOpen(false); downloadMd() }}>
-                  导出 Markdown
-                </button>
+                {kind !== 'sprout' ? (
+                  <button type="button" role="menuitem" className="tm-popmenu-item" onClick={() => { setMenuOpen(false); downloadMd() }}>
+                    导出 Markdown
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   role="menuitem"
@@ -1701,14 +1713,11 @@ function OutputDoc(props: {
           </div>
         </div>
       </div>
-      {out.truncated ? (
-        <div className="tm-row" style={{ flexWrap: 'wrap', gap: 6 }}>
-          <Badge tone="warn" title="素材超过 6 万字被截断">素材已截断</Badge>
-        </div>
-      ) : null}
-      <div className="tm-outview-page tm-output-rendered" dangerouslySetInnerHTML={{ __html: html }} />
+      {/* 截断信息已写进报告头部的「素材：逐字稿（已截断）」，卡片层不再重复一块警告色徽标
+          （用户反馈：看起来像出错文字。同一信息只出现一次。） */}
+      <ReportFrame html={docHtml} title={`${OUTPUT_LABELS[kind]}预览`} />
 
-      <Dialog
+          <Dialog
         open={confirm !== null}
         onOpenChange={(v) => { if (!v) setConfirm(null) }}
         title={confirm === 'delete' ? '删除这份产出？' : '重新生成这份产出？'}
@@ -1753,13 +1762,69 @@ function downloadText(filename: string, text: string, mime: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-/** 产出排版预览（全屏浮层） */
-function OutputPreview(props: { title: string; text: string; generatedAt?: string; toast: ToastApi; onClose: () => void }): React.ReactElement {
-  const html = React.useMemo(() => renderMarkdown(props.text), [props.text])
-  const doc = React.useMemo(
-    () => markdownToHtmlDocument(props.text, props.title, { generatedAt: props.generatedAt }),
-    [props.text, props.title, props.generatedAt]
+/**
+ * 报告内嵌框：卡片里直接展示成品文档（与全屏/导出同一份渲染），
+ * 高度由文档自己回报（report.ts 里的 HEIGHT_SCRIPT postMessage）。
+ * 收不到高度消息（如宿主 CSP 拦内联脚本）就保持初始高度、内部滚动兜底。
+ *
+ * 防跳动：高度回报带抖动抑制——只接受「变化 ≥48px」的更新；
+ * 小于阈值（字体加载、亚像素重排）不改高度，避免滚动条一长一短地闪、
+ * 外层滚动位置被内容高度变化打断回弹。
+ */
+let lastFrameHeight = 0
+function applyHeight(next: number, set: (h: number) => void): void {
+  if (Math.abs(next - lastFrameHeight) >= 48) {
+    lastFrameHeight = next
+    set(next)
+  }
+}
+
+function ReportFrame(props: { html: string; title: string }): React.ReactElement {
+  const src = React.useMemo(
+    () => URL.createObjectURL(new Blob([props.html], { type: 'text/html;charset=utf-8' })),
+    [props.html]
   )
+  React.useEffect(() => () => URL.revokeObjectURL(src), [src])
+  const [height, setHeight] = React.useState(480)
+  React.useEffect(() => {
+    lastFrameHeight = 0
+    setHeight(480)
+    const onMsg = (e: MessageEvent): void => {
+      try {
+        const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data
+        if (d && d.type === 'tmeet-report-height' && Number.isFinite(d.height)) {
+          const clamped = Math.min(Math.max(Math.ceil(Number(d.height)), 240), 40000)
+          applyHeight(clamped, setHeight)
+        }
+      } catch {
+        /* 非本报告的消息忽略 */
+      }
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [src])
+  return <iframe className="tm-report-frame" style={{ height }} src={src} title={props.title} />
+}
+
+/** 产出排版预览（全屏浮层）：直接用成品文档的渲染结果，所见即导出 */
+function OutputPreview(props: {
+  title: string
+  text: string
+  kind: OutputKind
+  generatedAt?: string
+  toast: ToastApi
+  onClose: () => void
+}): React.ReactElement {
+  const doc = React.useMemo(
+    () =>
+      props.kind === 'sprout'
+        ? props.text
+        : buildReportHtml(props.text, props.kind, { generatedAt: props.generatedAt }),
+    [props.text, props.kind, props.generatedAt]
+  )
+  // iframe 走 blob URL：报告是自包含文档，这样预览与「导出 HTML」完全一致
+  const src = React.useMemo(() => URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' })), [doc])
+  React.useEffect(() => () => URL.revokeObjectURL(src), [src])
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') props.onClose()
@@ -1805,7 +1870,7 @@ function OutputPreview(props: { title: string; text: string; generatedAt?: strin
         </IconButton>
       </div>
       <div className="tm-outview-body">
-        <div className="tm-outview-page" dangerouslySetInnerHTML={{ __html: html }} />
+        <iframe className="tm-outview-frame" src={src} title={`${props.title}预览`} />
       </div>
     </div>
   )
@@ -1999,10 +2064,15 @@ function ReviewCard(props: {
     }
   }
 
-  const html = React.useMemo(() => (props.out ? renderMarkdown(props.out.text) : ''), [props.out])
+  const docHtml = React.useMemo(
+    () =>
+      props.out
+        ? buildReportHtml(props.out.text, 'review', { generatedAt: props.out.generatedAt, embedded: true })
+        : '',
+    [props.out]
+  )
   const working = step !== 'idle'
-  const stepLabels = ['判定类型', '取素材', '生成', '排版']
-  const activeIdx = step === 'judging' ? 0 : step === 'material' ? 1 : step === 'generating' ? 2 : 4
+  const elapsed = useElapsed(working)
   const typeName = plan?.typeName ?? (plan?.types.find((t) => t.id === choice)?.name || '未判定')
 
   return (
@@ -2028,34 +2098,30 @@ function ReviewCard(props: {
         {working ? <Pen size={14} /> : props.out ? <Badge tone="ok">已生成</Badge> : <Badge tone="muted">未生成</Badge>}
       </div>
 
-      {working ? (
-        <div className="tm-steps">
-          {stepLabels.map((label, i) => (
-            <span key={label} className={`tm-step${i < activeIdx ? ' is-done' : i === activeIdx ? ' is-now' : ''}`}>
-              {i < activeIdx ? '✓ ' : ''}
-              {label}
-            </span>
-          ))}
-          <span className="tm-grow" />
-          <Button size="sm" variant="text" onClick={() => void cancelGenerate()}>
-            取消
-          </Button>
-        </div>
-      ) : props.out ? (
+      {working ? <GenWaiting label={OUTPUT_LABELS.review} elapsed={elapsed} onCancel={() => void cancelGenerate()} /> : props.out ? (
         <>
           <div className="tm-output-metabar">
             <span>类型：{typeName}</span>
             {props.out.reviewDegraded ? <Badge tone="warn" title="素材不足，已按要点版生成">降级版</Badge> : null}
-            {props.out.truncated ? <Badge tone="warn" title="素材超过 6 万字被截断">素材已截断</Badge> : null}
-          </div>
-          <div className="tm-outview-page tm-output-rendered" dangerouslySetInnerHTML={{ __html: html }} />
-          {/* 操作收进标题右上角：全屏 / 更多（与其它产出一致） */}
-          <div className="tm-row" style={{ justifyContent: 'flex-end' }}>
-            <IconButton label="全屏" onClick={(e) => { e.stopPropagation(); props.onPreview() }}>
-              <Maximize size={15} />
+            <span className="tm-grow" />
+            {/* 操作放回元信息行：跟着内容顶部走，不再被长正文挤到最底部 */}
+            <IconButton
+              label="全屏"
+              onClick={(e) => {
+                e.stopPropagation()
+                props.onPreview()
+              }}
+            >
+              <Expand size={15} />
             </IconButton>
             <div className="tm-menu-wrap">
-              <IconButton label="更多" onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v) }}>
+              <IconButton
+                label="更多"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuOpen((v) => !v)
+                }}
+              >
                 <MoreHorizontal size={16} />
               </IconButton>
               {menuOpen ? (
@@ -2086,6 +2152,7 @@ function ReviewCard(props: {
               ) : null}
             </div>
           </div>
+          <ReportFrame html={docHtml} title={`${OUTPUT_LABELS.review}预览`} />
           <ReviewConfirmDialog
             confirm={confirm}
             setConfirm={setConfirm}
@@ -2182,6 +2249,7 @@ function OutputsPane(props: {
   const [loading, setLoading] = React.useState(() => !outputsMemo.has(props.meetingId))
   const [error, setError] = React.useState('')
   const [working, setWorking] = React.useState<OutputKind | null>(null)
+  const elapsed = useElapsed(Boolean(working))
   const [preview, setPreview] = React.useState<OutputKind | null>(null)
   const [active, setActive] = React.useState<OutputKind>(() => {
     const done = OUTPUT_KINDS.find((k) => outputs[k])
@@ -2338,32 +2406,25 @@ function OutputsPane(props: {
           会议还没结束。产出要等会后有逐字稿才生成得出来。
         </Banner>
       ) : null}
-      {/* 生成中：只给「在动 + 可以走 + 能取消」，不编造进度和耗时 */}
-      {working ? (
-        <div className="tm-gen-progress" role="status" aria-live="polite">
-          <div className="tm-gen-bar"><span /></div>
-          <p className="tm-caption">
-            正在生成「{OUTPUT_LABELS[working]}」。可以先去做别的，生成完会出现在这里。
-          </p>
-          <Button size="sm" variant="ghost" onClick={cancelGenerate}>
-            取消生成
-          </Button>
-        </div>
-      ) : null}
+      {/* 生成中：真实计时 + 里程碑刻度 + 阶段文案（只陈述事实，不放假进度百分比） */}
+      {working ? <GenWaiting label={OUTPUT_LABELS[working]} elapsed={elapsed} onCancel={cancelGenerate} /> : null}
       <div className="tm-output-menu" role="tablist" aria-label="会后产出">
-        {OUTPUT_KINDS.map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            role="tab"
-            aria-selected={active === kind}
-            className={`tm-output-tab${active === kind ? ' is-on' : ''}`}
-            onClick={() => setActive(kind)}
-          >
-            {OUTPUT_LABELS[kind]}
-            {outputs[kind] ? <span className="tm-dot is-ok" title="已生成" /> : null}
-          </button>
-        ))}
+        {/* 已生成的排前面，未生成的靠后；同组内保持基础顺序（稳定排序） */}
+        {[...OUTPUT_KINDS]
+          .sort((a, b) => Number(Boolean(outputs[b])) - Number(Boolean(outputs[a])))
+          .map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              role="tab"
+              aria-selected={active === kind}
+              className={`tm-output-tab${active === kind ? ' is-on' : ''}`}
+              onClick={() => setActive(kind)}
+            >
+              {OUTPUT_LABELS[kind]}
+              {outputs[kind] ? <span className="tm-dot is-ok" title="已生成" /> : null}
+            </button>
+          ))}
       </div>
       {active === 'review' ? (
         <ReviewCard
@@ -2393,6 +2454,7 @@ function OutputsPane(props: {
         <OutputPreview
           title={OUTPUT_LABELS[preview]}
           text={outputs[preview].text}
+          kind={preview}
           generatedAt={outputs[preview].generatedAt}
           toast={props.toast}
           onClose={() => setPreview(null)}
@@ -2400,6 +2462,70 @@ function OutputsPane(props: {
       ) : null}
     </div>
   )
+}
+
+/**
+ * 生成中的等待区。
+ * 焦虑来自「不知道要多久、不知道它有没有在干活」：
+ *  - 已等待秒数真实计时（不编进度百分比）；
+ *  - 阶段按真实耗时推进：素材已在本机，逐字稿 6 万字 + 爱思考的模型实测 1–5 分钟，
+ *    里程碑刻度让用户知道「现在到哪了、还大概要多久」；
+ *  - 里程碑文案只陈述事实（“正在写正文”），不装可爱、不放假进度。
+ */
+function GenWaiting(props: { label: string; elapsed: number; onCancel: () => void }): React.ReactElement {
+  const MILESTONES: Array<[number, string]> = [
+    [0, '取素材中'],
+    [8, '素材就绪，模型开始读'],
+    [25, '正在分析逐字稿'],
+    [60, '正在写正文'],
+    [120, '继续写（长会要 1–5 分钟）'],
+    [240, '快了，正在收尾'],
+    [420, '还在打磨，值得再等一下']
+  ]
+  let stage = MILESTONES[0][1]
+  for (const [at, text] of MILESTONES) if (props.elapsed >= at) stage = text
+  // 里程碑点：走到的亮、当前的在呼吸、没到的灰
+  const marks = [8, 25, 60, 180, 360]
+  return (
+    <div className="tm-gen-progress" role="status" aria-live="polite">
+      <div className="tm-gen-head">
+        <span className="tm-pen">
+          <Pen size={13} />
+        </span>
+        <span className="tm-gen-title">正在生成「{props.label}」</span>
+        <span className="tm-gen-timer">{props.elapsed}s</span>
+      </div>
+      <div className="tm-gen-track">
+        {marks.map((m, i) => (
+          <span
+            key={m}
+            className={`tm-gen-mark${props.elapsed >= m ? ' is-done' : ''}${
+              props.elapsed >= m && (i === marks.length - 1 || props.elapsed < marks[i + 1]) ? ' is-now' : ''
+            }`}
+          />
+        ))}
+        <span className="tm-gen-fill" style={{ width: `${Math.min((props.elapsed / 360) * 100, 96)}%` }} />
+      </div>
+      <p className="tm-caption">{stage}。可以先去做别的，生成完会出现在这里。</p>
+      <Button size="sm" variant="ghost" onClick={props.onCancel}>
+        取消生成
+      </Button>
+    </div>
+  )
+}
+
+/** 生成等待计时器：每秒走一格；卸载/完成后自动停 */
+function useElapsed(running: boolean): number {
+  const [sec, setSec] = React.useState(0)
+  React.useEffect(() => {
+    if (!running) {
+      setSec(0)
+      return
+    }
+    const t = window.setInterval(() => setSec((n) => n + 1), 1000)
+    return () => window.clearInterval(t)
+  }, [running])
+  return sec
 }
 
 function genStateOf(kind: OutputKind, gen: ContentStates['gen']): ContentStates['gen'][keyof ContentStates['gen']] {  if (kind === 'insight') return gen.insight
@@ -2419,6 +2545,8 @@ function outputHint(kind: OutputKind): string {
       return '复盘这场会开得怎么样：做得好的、该改的、下一场的具体改动。'
     case 'insight':
       return '分析沟通方式：冲突回避、发言占比、倾听与引导风格，带原话依据。'
+    case 'sprout':
+      return '把这场会当话题做多学科深挖：洞见、故事、创作视角，产出一份精致的单页 HTML。'
     default:
       return '把会上被问到的问题与回答整理成清单，方便复用。'
   }

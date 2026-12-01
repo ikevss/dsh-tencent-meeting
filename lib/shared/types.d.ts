@@ -6,10 +6,13 @@ export type ReplayState = 'ready' | 'waiting' | 'none' | 'denied' | 'approving' 
 export type TranscriptState = 'ready' | 'waiting' | 'none' | 'denied';
 export type TimelineState = 'ready' | 'waiting';
 export type GenState = 'idle' | 'queued' | 'generating' | 'done' | 'failed';
-export type OutputKind = 'insight' | 'minutes-company' | 'minutes-investor' | 'review' | 'qa';
-/** 会议洞察分析放第一项 */
+export type OutputKind = 'insight' | 'minutes-company' | 'minutes-investor' | 'review' | 'qa' | 'sprout';
+/** 菜单展示顺序由「已生成的在前」动态决定；这里只定基础顺序 */
 export declare const OUTPUT_KINDS: OutputKind[];
+/** 用户定的短名（1.5.2）：洞察分析 / 公司纪要 / 投资人纪要 / 复盘 / Q&A / 发芽 */
 export declare const OUTPUT_LABELS: Record<OutputKind, string>;
+/** 全称：弹窗标题、导出文件名等需要完整语义的地方用 */
+export declare const OUTPUT_FULL_LABELS: Record<OutputKind, string>;
 export interface ContentStates {
     replay: ReplayState;
     transcript: TranscriptState;

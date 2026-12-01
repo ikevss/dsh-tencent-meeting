@@ -1,6 +1,6 @@
 # dsh-tencent-meeting
 
-Tencent Meeting inside DeepSeek Harness: manage meetings in a panel, drive them from tools in the conversation, and let your own DSH model turn a finished meeting into five documents.
+Tencent Meeting inside DeepSeek Harness: manage meetings in a panel, drive them from tools in the conversation, and let your own DSH model turn a finished meeting into six documents.
 
 This package is a thin shell around the official Tencent Meeting CLI (`@tencentcloud/tmeet`). Every meeting fact comes from that CLI. Every generated document comes from the model or the agent preset you configured in DSH.
 
@@ -12,9 +12,17 @@ This package is a thin shell around the official Tencent Meeting CLI (`@tencentc
 
 **In the conversation.** Fourteen `tm_*` tools are registered with DSH, covering list, search, read, create, update, cancel and minutes retrieval — no need to leave the chat. Any tool that asks which meeting accepts either the meeting ID or the 9-digit meeting code.
 
-**After the meeting.** Five documents, produced on demand by your own model: meeting insight (how the room actually behaved — who drove it, who stayed quiet, with quoted evidence); company-view minutes for internal circulation; investor-view minutes for outside readers; a review report on what to change next time; and a Q&A list of what was asked and what was left unanswered. Eight `tm-*` skills cover scheduling, briefs, meeting writes and these five outputs, and the five can be turned off individually in settings.
+**After the meeting.** Six documents, produced on demand by your own model: meeting insight (how the room actually behaved — who drove it, who stayed quiet, with quoted evidence); company-view minutes for internal circulation; investor-view minutes for outside readers; a review on what to change next time; a Q&A list of what was asked and what was left unanswered; and a sprout report that digs into the meeting from several academic angles. Nine `tm-*` skills cover scheduling, briefs, meeting writes and these six outputs, and the six can be turned off individually in settings.
+
+Each output renders as a self-contained report page: conclusion banner, metric cards, source breakdown, then sections, evidence blocks, action lists and charts. It looks the same inline, full screen, in a browser tab and as an exported HTML file.
+
+**Charts are the model's choice.** Declare one with a ` ```viz ` block (JSON) and the plugin renders it from a whitelist of 17 types — bar, column, donut, pie, line, area, treemap, flow, architecture, fishbone, mind map, quadrant, network, sankey, venn, table, metrics. Selection follows the analytical intent: trends use lines, comparisons use bars, root causes use a fishbone, two-dimensional positioning uses a quadrant. **Every number in a chart must come from the material**; when the material cannot support a chart, no chart is drawn.
 
 Source material follows a strict order: verbatim transcript first, Tencent smart minutes second. With neither present, generation stops and says why instead of inventing minutes from a title.
+
+![Insight report: conclusion banner, metric cards and source breakdown](docs/screenshots/output-insight.png)
+
+![Sprout report: a single-page document after a multi-angle deep dive](docs/screenshots/output-sprout.png)
 
 ## Why it is worth using
 
@@ -39,7 +47,7 @@ All tools are registered on the DSH tool bus. Read-only tools declare `isConcurr
 | `tm_record_summary` | Recording content: smart minutes, full transcript, speaker-segmented transcript, timeline, todos. |
 | `tm_meeting_brief` | Generates a one-page brief (decisions, action items, open questions, risks) with your DSH model. |
 | `tm_participants` | Participant list from the Tencent Meeting report, plus any locally added names. |
-| `tm_output` | Lists, reads or deletes the five post-meeting outputs generated earlier. |
+| `tm_output` | Lists, reads or deletes the six post-meeting outputs generated earlier. |
 | `tm_plugin_info` | Package version, available models, available agent presets, installed skills, CLI diagnostics. |
 | `tm_review_plan` | Decides which review lens fits a meeting (17 types), what material is available, and what is missing. Local only, no Tencent quota. |
 | `tm_review_participation` | Who spoke how much (segments, characters, share) and who stayed silent, from the local transcript and roster. |
@@ -105,7 +113,7 @@ Declared in `src/index.ts` as a Zod `Config` object. Every field has a default, 
 | `cliVersion` | `'1.1.0'` | CLI version to install or upgrade to when installing. |
 | `requestTimeoutMs` | `20000` | Timeout for a single CLI command, in milliseconds. |
 | `listCacheTtlMs` | `600000` | Lifetime of the meeting-list snapshot, in milliseconds. |
-| `outputSkills` | `['insight', 'minutes-company', 'minutes-investor', 'review', 'qa']` | Which of the five output skills are registered. |
+| `outputSkills` | `['insight', 'minutes-company', 'minutes-investor', 'review', 'qa']` | Which of the six output skills are registered. |
 
 ### Settings page
 
@@ -123,7 +131,7 @@ The **Tencent Meeting** section in DSH settings writes user preferences to `$DSH
 
 ### Skills
 
-Eight skills ship with the plugin. Five of them are controlled by `outputSkills` and can be switched off in settings.
+Nine skills ship with the plugin. Six of them are controlled by `outputSkills` and can be switched off in settings.
 
 | Skill | Purpose |
 | --- | --- |
@@ -135,18 +143,20 @@ Eight skills ship with the plugin. Five of them are controlled by `outputSkills`
 | `tm-output-investor-minutes` | Investor-view minutes. |
 | `tm-output-review` | Post-meeting review report. |
 | `tm-output-qa` | Q&A list extracted from the meeting. |
+| `tm-output-sprout` | Sprout report: a multi-angle deep dive rendered as a single-page HTML document. |
 
 ## Post-meeting outputs
 
-Five documents, generated with the model or agent preset selected in settings.
+Six documents, generated with the model or agent preset selected in settings.
 
 | Output | Kind key | What it contains |
 | --- | --- | --- |
 | Meeting insight | `insight` | Communication behaviour: talk share, listening, facilitation style, with quoted evidence and one change to try. |
 | Company-view minutes | `minutes-company` | Decisions, owners, deadlines and follow-ups written for internal circulation. |
 | Investor-view minutes | `minutes-investor` | Business progress, numbers discussed and questions raised, written for an external reader. |
-| Review report | `review` | What went well, what did not, and what to change next time. |
+| Review | `review` | What went well, what did not, and what to change next time. |
 | Q&A list | `qa` | Every question asked and the answer given, as structured pairs. |
+| Sprout report | `sprout` | The meeting treated as a topic and dug into from three to five academic angles: core insight, related stories, writing angles, cross-disciplinary links and open questions. The result is a polished single-page HTML document. |
 
 Source material is the verbatim transcript when available, and the Tencent Meeting smart minutes when it is not. If neither exists, generation stops and says the meeting has no usable material instead of inventing content. One generation run reads at most three meetings, and truncates material beyond 60,000 characters with a note in the output.
 

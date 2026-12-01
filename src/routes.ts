@@ -71,20 +71,6 @@ function localParticipation(id: string): ReturnType<typeof analyzeParticipation>
   return analyzeParticipation(chunks, roster)
 }
 
-/** 规则层算好的贡献段落：数字必须准，所以不让模型算，直接拼到报告末尾 */
-function participationSection(p: ReturnType<typeof localParticipation>): string {
-  if (!p.totalChunks) return ''
-  const lines = ['', '## 参与者贡献（本机统计，非模型推断）', '']
-  if (p.rosterMissing) {
-    lines.push('说明：本机没有参会人名单，只能按逐字稿里出现的发言人统计；名单缺失不影响发言分布。', '')
-  }
-  for (const r of p.rows) {
-    lines.push(`- ${r.speaker}：${r.chunks} 段 · ${r.chars} 字 · 占比 ${Math.round(r.share * 100)}%`)
-  }
-  if (p.silent.length) lines.push('', `名单内未发声：${p.silent.join('、')}`)
-  return lines.join('\n')
-}
-
 /* ── 后台生成：点一下就走，结果稍后落盘 ── */
 
 interface GenerationTask {
@@ -191,15 +177,7 @@ async function runGenerate(
       task.message = r.message || '生成失败'
       return
     }
-    // 复盘 / 洞察的参与者贡献用本机统计拼进去：数字必须准，不让模型算
-    if ((kind === 'review' || kind === 'insight') && r.output) {
-      const section = participationSection(localParticipation(id))
-      if (section) r.output = { ...r.output, text: `${r.output.text}${section}` }
-      // 参与度段落是生成之后才拼的，必须回写，否则只在内存里、重启就丢
-      writeStore((d) => {
-        d.outputs[`${id}:${kind}`] = r.output!
-      })
-    }
+    // 参与者贡献段已挪进 generateOutput（工具路径与面板路径都要有），这里不再重复拼
     task.status = 'done'
     task.message = r.message || '已生成'
   } catch (e) {
@@ -319,7 +297,16 @@ export function registerRoutes(deps: RouteDeps): () => void {
     console.warn('[tmeet] 没有 webServer，面板数据通道不可用')
     return () => {}
   }
-  const connection = (ctx as any).get?.('connection') as any
+  // connection 不在注册时捕获：宿主重启后它的加载顺序可能晚于 webServer，
+  // 注册时读到的 undefined 会被闭包永远记住（实测：整面板 401「宿主没有提供身份校验能力」）。
+  // 改成每次请求现查；查不到仍然 fail-closed。
+  const getConnection = (): any => {
+    try {
+      return (ctx as any).get?.('connection') ?? null
+    } catch {
+      return null
+    }
+  }
 
   // 后台生成任务：键为 `${meetingId}:${kind}`。
   // 存在路由进程里，关面板/断网都不影响它跑完；客户端靠状态接口轮询。
@@ -347,6 +334,7 @@ export function registerRoutes(deps: RouteDeps): () => void {
   const handler = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     // 鉴权：走宿主当前的身份校验（connection.requestRejection）。
     // fail closed——宿主没提供这个能力、调用抛错、或明确回 401/403 时一律拒绝，不放行。
+    const connection = getConnection()
     if (!connection || typeof connection.requestRejection !== 'function') {
       fail(res, 401, '宿主没有提供身份校验能力，本次请求已被拒绝。', 'unauthorized')
       return

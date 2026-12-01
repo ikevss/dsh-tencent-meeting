@@ -435,13 +435,9 @@ export function App(props: { nav?: NavLike | null }): React.ReactElement {
               onCollapse={historyReveal.collapse}
             />
 
+            {/* 底部只保留一个动作行：加载更早（或筛选提示）。计数等其它状态
+                与 RevealMore 的「已加载 X/Y」重复，三行状态同时出现是噪音（用户反馈），删。 */}
             <div className="tm-list-foot">
-              <span className="tm-caption">
-                {all.length ? `共 ${all.length} 场` : '暂无'}
-                {meetings.hiddenByFilter ? `，另有 ${meetings.hiddenByFilter} 场被筛选隐藏` : ''}
-              </span>
-              {/* 有搜索或筛选时不给「加载更早」：现在拉的是服务器数据，
-                  在筛选结果里点它，用户会以为「再拉点就能出现更多匹配」，其实是白拉。 */}
               {meetings.hasMore && !query && !onlyTranscript ? (
                 <Button
                   size="sm"
@@ -454,8 +450,8 @@ export function App(props: { nav?: NavLike | null }): React.ReactElement {
                 >
                   {meetings.loadingMore ? '正在加载…' : '加载更早的 30 天'}
                 </Button>
-              ) : !meetings.hasMore && filtered.length && !query && !onlyTranscript ? (
-                <span className="tm-caption">没有更早的了</span>
+              ) : meetings.hiddenByFilter ? (
+                <span className="tm-caption">另有 {meetings.hiddenByFilter} 场被筛选隐藏</span>
               ) : null}
             </div>
           </div>
@@ -597,8 +593,8 @@ function MeetingRow(props: {
         <span className="tm-item-name">{m.subject}</span>
         <span className="tm-item-meta">
           <span>{meta}</span>
+          {/* 唯一徽标：「有转写」。录制条数没有决策价值，纯噪音（用户反馈），不展示。 */}
           {m.hasTranscript ? <Badge tone="brand">有转写</Badge> : null}
-          {m.recordsTotal ? <span>录制 {m.recordsTotal}</span> : null}
         </span>
       </span>
       <ChevronRight size={13} />

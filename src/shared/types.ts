@@ -8,16 +8,28 @@ export type TranscriptState = 'ready' | 'waiting' | 'none' | 'denied'
 export type TimelineState = 'ready' | 'waiting'
 export type GenState = 'idle' | 'queued' | 'generating' | 'done' | 'failed'
 
-export type OutputKind = 'insight' | 'minutes-company' | 'minutes-investor' | 'review' | 'qa'
-/** 会议洞察分析放第一项 */
-export const OUTPUT_KINDS: OutputKind[] = ['insight', 'minutes-company', 'minutes-investor', 'review', 'qa']
+export type OutputKind = 'insight' | 'minutes-company' | 'minutes-investor' | 'review' | 'qa' | 'sprout'
+/** 菜单展示顺序由「已生成的在前」动态决定；这里只定基础顺序 */
+export const OUTPUT_KINDS: OutputKind[] = ['insight', 'minutes-company', 'minutes-investor', 'review', 'qa', 'sprout']
 
+/** 用户定的短名（1.5.2）：洞察分析 / 公司纪要 / 投资人纪要 / 复盘 / Q&A / 发芽 */
 export const OUTPUT_LABELS: Record<OutputKind, string> = {
+  insight: '洞察分析',
+  'minutes-company': '公司纪要',
+  'minutes-investor': '投资人纪要',
+  review: '复盘',
+  qa: 'Q&A',
+  sprout: '发芽'
+}
+
+/** 全称：弹窗标题、导出文件名等需要完整语义的地方用 */
+export const OUTPUT_FULL_LABELS: Record<OutputKind, string> = {
   insight: '会议洞察分析',
   'minutes-company': '公司视角纪要',
   'minutes-investor': '投资人视角纪要',
   review: '复盘报告',
-  qa: '问答清单'
+  qa: '问答清单',
+  sprout: '发芽报告'
 }
 
 export interface ContentStates {

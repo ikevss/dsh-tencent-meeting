@@ -65,6 +65,7 @@ export interface GenResult {
     output?: OutputView;
     message?: string;
 }
+export declare function isGenerating(): boolean;
 export declare function generateOutput(args: GenArgs): Promise<GenResult>;
 export declare function listOutputs(meetingId: string): Partial<Record<OutputKind, OutputView>>;
 export declare function deleteOutput(meetingId: string, kind: OutputKind): boolean;

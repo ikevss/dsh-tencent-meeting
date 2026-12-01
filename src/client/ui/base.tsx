@@ -294,22 +294,26 @@ export function RevealMore(props: {
 }): React.ReactElement | null {
   if (!props.hidden && !props.expanded) return null
   const noun = props.noun ?? '条'
-  return (
-    <div className="tm-reveal">
-      {props.hidden ? (
+  // 状态互斥：还有隐藏 → 只给「展开」；全部展开 → 只给「已加载 + 收起」。
+  // 之前两者可同时出现，一行里「展开/收起/已加载」挤在一起（用户反馈）。
+  if (props.hidden) {
+    return (
+      <div className="tm-reveal">
         <Button size="sm" variant="text" onClick={props.onReveal}>
           展开其余 {props.hidden} {noun}（共 {props.total} {noun}）
         </Button>
-      ) : null}
+      </div>
+    )
+  }
+  return (
+    <div className="tm-reveal">
+      <span className="tm-caption">
+        已加载全部 {props.total} {noun}
+      </span>
       {props.expanded && props.onCollapse ? (
-        <>
-          <span className="tm-caption">
-            已加载 {props.total - props.hidden}/{props.total} {noun}
-          </span>
-          <Button size="sm" variant="text" onClick={props.onCollapse}>
-            收起
-          </Button>
-        </>
+        <Button size="sm" variant="text" onClick={props.onCollapse}>
+          收起
+        </Button>
       ) : null}
     </div>
   )

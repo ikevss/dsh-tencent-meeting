@@ -8,12 +8,18 @@
  * 安全：先把整段文本 HTML 转义，再做标记替换，避免正文里的 <script> 之类被当真标签。
  */
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+/** 行内：加粗、行内代码、链接；sourceMark 额外把【引用】等标记成徽标 */
+export function inlineHtml(s: string, sourceMark = false): string {
+  const out = inline(s)
+  return sourceMark ? markSources(out) : out
 }
 
 /** 行内：加粗、行内代码、链接 */

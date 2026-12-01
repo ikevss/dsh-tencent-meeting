@@ -286,8 +286,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  /* 30px 与产出页签同高：目标大一点好点中，也让图标行高度统一 */
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: none;
   border-radius: 7px;
@@ -840,7 +841,10 @@
 .tm-led {
   width: 7px;
   height: 7px;
-  margin-top: 8px;
+  /* 与同行文字垂直居中：文字基线在 12px 行高里偏下，固定 margin-top 会让点偏上；
+     baseline 对齐让点跟随实际文字位置（不同字号下也对）。 */
+  align-self: center;
+  margin-top: 0;
   border-radius: 50%;
   flex: none;
   background: var(--dsw-alias-state-idle-primary, #9ca3af);
@@ -2215,14 +2219,10 @@
   display: grid;
   gap: 14px;
   min-width: 0;
-  /* 真正的滚动容器：宿主设置节可能只给固定高度并裁掉溢出，
-     所以这里必须自己接管滚动，否则内容一旦超过就再也拉不动。 */
-  flex: 1;
-  min-height: 0;
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 18px 20px 36px;
+  /* 滚动交给外层 .tm-scroll 容器（宿主设置节的高度由宿主决定）；
+     这里自己不再设 max-height，否则内容一旦超过那道高度，
+     最后一屏（保存按钮、清理缓存）就永远滚不到。 */
+  padding-bottom: 4px;
 }
 
 .tm-settings-head {
@@ -2453,9 +2453,12 @@
 
 /* 产出正文元信息条：令牌底色，避免再光着一段灰 */
 .tm-output-metabar {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--dsw-alias-fill-l2, #f3f4f6);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  /* 无底无框：元信息只是一行小字，别再做成卡中之卡（用户反馈「层层嵌套」） */
+  padding: 2px 0;
   color: var(--dsw-alias-label-secondary, #6b7280);
   font-size: 12px;
   line-height: 1.6;
@@ -2525,9 +2528,27 @@
 .tm-outview-body {
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  padding: 24px 20px 48px;
+  overflow: hidden;
+  padding: 0;
   background: var(--dsw-alias-fill-l2, #f3f4f6);
+}
+
+/* 预览直接用成品文档：整幅 iframe，所见即导出 */
+.tm-outview-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+/* 卡片内嵌的报告框：高度由文档回报（HEIGHT_SCRIPT），宽度撑满卡片。
+   单一边界：外层 .tm-output 卡已有边框与圆角，内嵌文档不再画框（双层边框视觉噪音）。 */
+.tm-report-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: #fff;
 }
 
 .tm-outview-page {
@@ -2926,22 +2947,100 @@
   overflow: auto;
 }
 
-/* 生成中进度 */
+/* 生成中等待区：真实计时 + 里程碑刻度（不放假进度百分比） */
 .tm-gen-progress {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 10px;
   border: 0.5px solid var(--dsw-alias-border-l2, #e5e7eb);
   background: var(--dsw-alias-bg-layer-1, #f9fafb);
 }
 
-/* 进度条自己不再留底距：外层 flex gap 已经管间距 */
-.tm-gen-progress .tm-gen-bar {
-  margin-bottom: 0;
+.tm-gen-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
+}
+
+.tm-gen-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary, #1f2937);
+}
+
+/* 计时数字用表格数字，跳动时不左右晃 */
+.tm-gen-timer {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-secondary, #6b7280);
+  background: var(--dsw-alias-fill-l2, #eef0f3);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+
+/* 里程碑轨道：底轨 + 填充 + 刻度点 */
+.tm-gen-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--dsw-alias-fill-l2, #e8eaee);
+  overflow: visible;
+}
+
+.tm-gen-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--dsw-alias-brand-primary, #2563eb), #7aa2f7);
+  background-size: 200% 100%;
+  animation: tmGenSheen 2.4s ease-in-out infinite;
+  transition: width 1s ease;
+}
+
+@keyframes tmGenSheen {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+
+.tm-gen-mark {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dsw-alias-fill-l2, #d7dbe1);
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px var(--dsw-alias-border-l2, #e5e7eb);
+  transform: translate(-50%, -50%);
+  /* 刻度位置：与 JS 的 marks 数组一致（8s/25s/60s/180s/360s，满刻度 360s） */
+}
+
+.tm-gen-mark:nth-child(1) { left: 2.2%; }
+.tm-gen-mark:nth-child(2) { left: 6.9%; }
+.tm-gen-mark:nth-child(3) { left: 16.7%; }
+.tm-gen-mark:nth-child(4) { left: 50%; }
+.tm-gen-mark:nth-child(5) { left: 100%; }
+
+.tm-gen-mark.is-done {
+  background: var(--dsw-alias-brand-primary, #2563eb);
+}
+
+.tm-gen-mark.is-now {
+  background: var(--dsw-alias-brand-primary, #2563eb);
+  animation: tmGenMarkPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tmGenMarkPulse {
+  0%, 100% { box-shadow: 0 0 0 1px var(--dsw-alias-border-l2, #e5e7eb), 0 0 0 0 rgba(37, 99, 235, 0.35); }
+  50% { box-shadow: 0 0 0 1px var(--dsw-alias-border-l2, #e5e7eb), 0 0 0 6px rgba(37, 99, 235, 0); }
 }
 
 .tm-gen-steps {
@@ -2962,28 +3061,6 @@
 @keyframes tmGenPulse {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; color: var(--dsw-alias-brand-primary, #2563eb); }
-}
-
-.tm-gen-bar {
-  height: 4px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--dsw-alias-fill-l2, #e5e7eb);
-  margin-bottom: 8px;
-}
-
-.tm-gen-bar > span {
-  display: block;
-  height: 100%;
-  width: 40%;
-  border-radius: 999px;
-  background: var(--dsw-alias-brand-primary, #2563eb);
-  animation: tmGenSlide 1.1s ease-in-out infinite;
-}
-
-@keyframes tmGenSlide {
-  0% { transform: translateX(-110%); }
-  100% { transform: translateX(280%); }
 }
 
 /* 顶栏：同步 hover 浮层 + 实时同步小点 */

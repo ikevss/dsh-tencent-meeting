@@ -133,7 +133,7 @@ function SettingsSection(): React.ReactElement {
   const toast = useToast()
   return (
     <div className="tm-surface">
-      <div className="tm-pad">
+      <div className="tm-scroll tm-pad">
         <SettingsView toast={toast} compact />
       </div>
       <ToastHost api={toast} />
