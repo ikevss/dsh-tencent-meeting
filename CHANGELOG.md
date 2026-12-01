@@ -8,6 +8,173 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Planned work is tracked in [ROADMAP.md](ROADMAP.md).
 
+## [1.5.2] - 2026-12-01
+
+### Documentation
+
+- **README（中/英）与官网首页更新到 1.5.2**：新增「产出报告」板块（报告长什么样、图表由模型自己决定、17 种图型白名单、数字只来自素材）、第六类产出「发芽」说明、技能表 8→9 条、产出表 5→6 类。
+- **新增公开截图**：`output-insight.png`（洞察分析报告）、`output-sprout.png`（发芽报告），并重拍 `outputs.png`（六类产出页签 + 新报告样式）。旧 `outputs.png` 含真实姓名与会议号，已替换为脱敏版本。
+- **脱敏规范补进截图清单**：人名/机构名在**生成阶段**替换成化名（孙务远→李老师、周朋→王同学、RoadShowChina→示例科技），不靠事后打码遮字。
+
+### Changed
+
+- **会议列表去噪**（用户反馈）：行内「录制 N」徽标删除（无决策价值，只留「有转写」）；底部「共 X 场 / 没有更早的了」删除（与展开行的「已加载全部」重复）；展开/收起状态互斥——有隐藏只显示「展开其余 N 场」，全部展开只显示「已加载全部 + 收起」，不再三个状态挤一行。
+- **产出预览去嵌套**（用户反馈）：报告新增 `embedded` 变体——卡片内白底平铺、去灰底和文档卡自带边框阴影（外层卡片已是唯一边界）；元信息行去底色边框，只是一行小字；导出/全屏/浏览器打开仍是完整文档卡，不受影响。
+
+### Added
+
+- **第六种产出「发芽」**（用户要求）：把这场会当话题做多学科深度分析——核心洞察金句、学科视角（3-5）、相关故事、创作方向、跨学科连接、深度思考。产出是 sprout-report-1.0.0 技能包的 HTML 模板由模型按占位符填充的**完整单页 HTML**（模板内嵌进生成链路，零文件 IO）；服务端剥离代码围栏并校验 `</html>` 完整性；面板内联 / 全屏 / 浏览器打开 / 导出 HTML 四处所见一致（发芽没有「导出 Markdown」入口）。新技能 `tm-output-sprout` 同步注册。
+- **产出菜单动态排序**（用户要求）：已生成的排前面、未生成的靠后，同组内保持基础顺序。
+
+### Changed
+
+- **产出短名**（用户要求）：会议洞察分析→洞察分析、公司视角纪要→公司纪要、投资人视角纪要→投资人纪要、复盘报告→复盘、问答清单→Q&A。全称保留在弹窗标题与 `OUTPUT_FULL_LABELS`；工具枚举、技能、设置页同步。
+- **prefs 升级迁移**：存的是旧默认五类（没自定义过）的安装，升级后「发芽」自动启用；自定义过的名单原样尊重。
+
+### Fixed
+
+- **生成等待区重做**（用户要求）：原来只有一条循环假进度条，用户不知道要等多久、它有没有在干活。现在有真实秒表（tabular-nums 不跳动）+ 里程碑刻度轨道（8s 素材就绪 / 25s 分析 / 60s 写正文 / 180s / 360s）+ 按真实耗时推进的阶段文案（只陈述事实，不放假百分比）；复盘卡旧的步骤条也换成同一组件。
+- **详情标题旁的铅笔图标移除**（用户要求）：标题栏不再常驻铅笔；「点击改标题」的入口保留（hover 下划线 + 原生 tooltip 提示），少一个常驻图标。
+- **「复制邀请」只在未结束的会显示**（用户要求）：结束即成历史，邀请文案没有再发的场景——已结束的会议右上角不再出现该按钮（「入会」按钮此前已是同样规则）。
+
+## [1.5.1] - 2026-11-30
+
+### Fixed
+
+- **发芽报告标题重复**：模板主标题写死「发芽报告」，`{{REPORT_TITLE}}` 填到别处 → 文档里出现两个标题、真标题丢失。模板改为 `{{REPORT_TITLE}}` 作主标题，提示词明确要求填写。
+- **产出详情滚动闪跳**（用户报告）：内嵌报告的高度回报原本每 2 秒无条件报一次，字体加载/亚像素重排会让宿主反复设定 iframe 高度——内外滚动条一长一短地闪、滚动位置被弹回顶部。改为「稳态首报 + ≥48px 才更新 + ResizeObserver 300ms 去抖」，轮询放缓到 8 秒兜底；宿主侧同步加同阈值抖动抑制。
+- **面板状态点不对齐**（用户报告）：左下「已连接」与顶栏「实时同步中」的小圆点带着旧的 `margin-top:8px`，在 flex 居中容器里被顶上去。改为 `align-self:center`，两种容器里都与文字垂直居中。
+
+### Changed
+
+- **产出报告去掉左侧目录**（用户决定）：改为居中单栏（860px），正文分区本身已够导航；窄屏与打印样式同步清理。
+- **README 更新到 1.5**：能力描述补上报告层（分层 + 图表 + viz 声明）；路线图版本标注修正。
+- **窄屏（≤900px）元信息与指标卡改两列**：420px 实测单列下卡片被压成竖条，两列更接近设计意图。
+
+### Fixed
+
+- **面板 401「宿主没有提供身份校验能力」**（用户报告）：`connection` 此前在路由注册时一次性捕获，宿主重启后它晚于 webServer 加载，闭包里永远是 undefined，整面板所有请求都被拒。改为每次请求现查（仍 fail-closed）。
+- **生成失败报错不真实**（用户报告「都无法生成」的另一半）：402 额度用尽被吞成「助手没有返回内容（error）」。现在从会话事件里挖真实失败原因，402/401/429 都翻成能照做的一句话。
+- **生成时模型嵌套调用 tm_meeting_brief**（实测：一次点击触发三层生成、过程话混进正文、参与者统计段丢失）：生成任务改为「一次生成」硬约束——不调用 tm_* 工具、不写过程叙述，素材已给全；「参与者贡献」段挪进 generateOutput，工具路径与面板路径都能拿到本机统计。
+- **卡片内联仍是旧文字版渲染**（用户报告）：内联卡与全屏/导出统一走同一份成品文档（iframe + 高度自动回报），三处所见一致。
+- **全屏报告指标卡显示「—」**（用户报告）：发言统计解析不再依赖「参与者贡献」H2 节标题，全文按严格数字模式扫描（兼容模型把统计写成加粗段的情况）。
+- **第一个标题前的过程话/伪标题混入报告**：结构化解析时丢弃第一个 H2 之前的纯段落（引用/列表/图表保留）；整篇无节的产出仍按原文排版，不会误伤。
+- **复盘报告卡全屏/更多图标跑到底部**（用户报告）：移回卡片顶部元信息行；全屏图标换成四角展开（Expand），与宿主语义一致。
+- **设置页滚不到底、底部按钮看不到**（用户报告）：去掉 `.tm-settings-inner` 的 max-height 自滚动，滚动交还外层 `.tm-scroll` 容器。
+
+## [1.5.0] - 2026-11-27
+
+### Added
+
+- **会后产出全面分层重排**：结论横幅 + 指标卡 + 目录锚点；五份产出各自的结构升级（要点卡片、待办表、缺失项表、问答清单卡片化、来源证据逐条成块），长文不再是一面字墙。
+- **自研图表层（无外部依赖、离线可用）**：bar / column / donut / pie / line / area / treemap / flow / arch / fishbone / mindmap / quadrant / network / sankey / venn / table / metrics，共 17 种；数据只接受有限数，缺数不画成零。
+  - `arch` 架构图：分层色带 + 节点框，支持自定义连线（`links`）。
+  - `quadrant` 四象限：横纵轴 + 四个象限命名，点的面积可映射数值，贴边标签自动端对齐。
+- **模型可声明图表**：正文里插入 ```viz JSON 代码块即可出图（白名单校验，非法配置直接不渲染）；系统提示已加入「按分析意图选型」规范与每种产出的建议图型。
+- **自动出图**：参与者发言分布（条形，来自本机逐字稿统计）与来源构成（环图，统计【引用】【转写】【概括】【推断】）自动生成，不依赖模型配合。
+
+### Changed
+
+- 全屏预览改为直接渲染成品文档（iframe）：预览、导出 HTML、浏览器打开三者完全一致。
+- 交付前逐份截图自检（含移动端断点与打印样式）。
+
+## [1.4.10] - 2026-11-27
+
+### Fixed
+
+- **建会截图重拍**：上一张 `create.png` 底部按钮被裁掉半行，现已换成完整弹窗（说明、字段、「更多选项」、步骤条、「取消 / 下一步」齐全）。
+- **GitHub Pages 顶部版本号停留在 v1.3.0**，已更新为当前版本。
+
+## [1.4.9] - 2026-11-27
+
+### Changed
+
+- **界面截图全部重拍**（`home` / `outputs` / `create`）：换成徽标改主色、去掉小圆点之后的新界面；左侧宿主工作区按量取边界整体打码，会议主题、账号名与产出引用文字不再出现。README 与 GitHub Pages 同源生效。
+
+## [1.4.8] - 2026-11-26
+
+### Changed
+
+- **徽标配色并入主色体系**：「有转写」「有逐字稿」原本用绿色系（淡绿底 + 绿点），现改为品牌色系（与「有回放」「本机粘贴」同一档），全插件的状态标记不再各说各话。
+- **去掉两处小圆点**：① 徽标左侧的状态圆点（ok / warn / err 三种都去掉）；② 会议列表行首的状态圆点。列表信息改由时间与文字承担，画面更干净。
+
+## [1.4.7] - 2026-11-26
+
+### Fixed
+
+- **设置页可以上下滚动了**（用户反馈）：滚动样式原本挂在 `.tm-settings` 上，但组件实际渲染的是 `.tm-settings-inner`——那是一条从未被使用的死规则，于是内容一超出就被外层裁掉且拉不动。现在由 `.tm-settings-inner` 自己接管滚动（`overflow-y:auto` + `max-height: calc(100vh - 24px)`），内边距一并迁过来。
+
+## [1.4.6] - 2026-11-26
+
+### Fixed
+
+- **设置页三个下拉改为原生 select**（用户反馈 #1「点击无法显示也无法下拉」）：原实现基于 Radix Select，靠 `pointerdown` 打开弹层；个别桌面宿主的 webview 会吞掉这类指针事件，表现就是点了没反应。换成系统原生控件后走系统弹层，不再依赖该事件链；外观沿用同一套边框 / 圆角 / chevron，选项（供应商 / 模型 / agent 预设）不变。
+
+## [1.4.5] - 2026-11-26
+
+### Fixed
+
+- **对外截图的宿主侧栏已整体打码**：`docs/screenshots/` 下全部图片左侧的 DSH 导航与「工作区」列表（含本机项目名与账号）此前会被一并公开，现已按统一宽度覆盖；README 与 GitHub Pages 使用的是同一批图。
+
+## [1.4.4] - 2026-11-26
+
+### Fixed
+
+- **接口鉴权改为 fail closed**（收录方反馈）：`/tmeet/api` 现在必须拿到宿主的身份校验能力才放行；宿主没提供 `connection.requestRejection`、调用抛错或返回 401/403 时一律拒绝，不再"拿不到校验就照常处理"。
+
+## [1.4.3] - 2026-11-26
+
+### Changed
+
+- **同步状态浮层改为点击触发**：不再 hover 弹出（原先会短暂遮挡会议标题）；点「同步」照样执行同步，同时展开状态卡，6 秒后自动收起。
+- **更新界面截图**：`home.png` / `outputs.png` / `create.png` 换为 v1.4.x 新版真实运行图（含限宽正文与新的 chip 样式），人名等敏感信息已打码。GitHub Pages 同步更新图片尺寸标注。
+
+## [1.4.2] - 2026-11-26
+
+### Fixed
+
+- 回退 v1.4.1 中「同步浮层右对齐」的改动：真机实测无效（标题就在按钮下一行，左右都躲不开），保留原样以免留下无效变更。
+
+## [1.4.1] - 2026-11-26
+
+### Fixed
+
+- **建会弹窗的说明与两步流程矛盾**：按钮已是「下一步 / 确认创建」，说明却还写着「点『提交』直接创建」，现已改成「点『下一步』先出预览，确认后才创建」。
+
+### Changed
+
+> 以下为视觉层调整，依据 UI 视觉审查报告的 P0/P1 清单（未改任何交互逻辑）。
+
+- **行长**：会后产出正文由通栏 1140px 收到 `max-width: 860px`，长文不再一行读到视口边缘。
+- **「当前项」语义收敛**：产出 chip 选中态去掉灰底改用宿主交互色、字重 600→500；chip 高度统一到 30px 档。
+- **元信息去重**：产出卡头删掉与正文重复的「素材 / 模型」，只保留「素材已截断」徽标；正文元信息条改为令牌底色块。
+- **入口可发现性**：「更多选项」补 chevron 并在展开时旋转；同步 hover 浮层改为右对齐，不再压住下方会议标题。
+- **长列表效率**：逐字稿每次展开从 8 段提到 25 段，展开后显示「已加载 N/M 段」。
+
+## [1.4.0] - 2026-11-26
+
+### Fixed
+
+- **建会弹窗的「提交」此前直连 `confirm:true`**：第②步「确认」永远不出现，与工具层的两阶段和对外承诺都不一致。现在「下一步」先生成预览，再点「确认创建」才提交。
+- 逐字稿／纪要预热失败被静默忽略，补注释说明这是有意为之（页签自身会重新请求并显示错误）。
+
+### Added
+
+- **设置页可升级组件**：显示当前 CLI 版本，npm 上有更新时给出「升级组件」按钮；点击后才执行升级并显示进度。后端新增只读接口 `GET /setup/cli-version`（查 npm 最新版，内存缓存 10 分钟，查不到就静默不显示入口）。
+
+## [1.3.4] - 2026-11-26
+
+### Fixed
+
+- 中英两份 README 的「安装 / Install」段落仍残留 v1.3.1 之前的「首次使用自动装好」说法，改为与实现一致的「点一次安装按钮才执行」。
+- 详情页配图引用改名后的 `docs/screenshots/outputs.png`（原 `detail.png` 已不存在，之前会显示破图）。
+
+## [1.3.3] - 2026-11-26
+
+### Changed
+
+- **仓库默认 README 改为中文**：GitHub 只渲染根目录的 `README.md`，此前它是英文版、中文版另存为 `README.zh-CN.md`。现在 `README.md` 为简体中文，英文版改名 `README.en.md`，npm 包首页同样显示中文。截图检查清单里的文件名引用同步更新。
+
 ## [1.3.2] - 2026-11-25
 
 ### Changed
@@ -152,7 +319,20 @@ Skeleton release. Proves the plugin loads in DSH and can read meetings; it is no
 - Settings page with provider, model, agent preset and output-skill switches, persisted to `$DSH_HOME/plugin-data/dsh-tencent-meeting/prefs.json` with an atomic write.
 - Not-ready guidance screen that renders a distinct state per condition: CLI missing (with an install button and progress), version too low (with an upgrade button), not signed in (with an authorise button, a waiting state and a regenerate-link action), and authorisation expired.
 
-[Unreleased]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.10...HEAD
+[1.4.10]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.9...v1.4.10
+[1.4.9]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.8...v1.4.9
+[1.4.8]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.7...v1.4.8
+[1.4.7]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.6...v1.4.7
+[1.4.6]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.5...v1.4.6
+[1.4.5]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.4...v1.4.5
+[1.4.4]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.3...v1.4.4
+[1.4.3]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.2...v1.4.3
+[1.4.2]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.3.4...v1.4.0
+[1.3.4]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.3.3...v1.3.4
+[1.3.3]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ikevss/dsh-tencent-meeting/compare/v1.2.0...v1.3.0

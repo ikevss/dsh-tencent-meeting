@@ -464,18 +464,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 语义徽标：底色用会跟主题翻转的「三级淡底」，文字一律主文字色，语义只靠左边一个点做冗余。
+/* 语义徽标：底色用会跟主题翻转的「三级淡底」，文字一律主文字色，不再额外挂小圆点。
    原来把 state-*-secondary 当底色、state-*-primary 当文字，两个都是亮色实心
    （#4ed17e 压 #22c55e），浅色主题下对比度只有 1.3:1，深色主题更是绿上叠绿。 */
-.tm-badge.is-ok::before,
-.tm-badge.is-warn::before,
-.tm-badge.is-err::before {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  flex: none;
-}
 
 .tm-badge.is-muted {
   background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, 0.06));
@@ -492,26 +483,14 @@
   color: var(--dsw-alias-label-primary, #1f2937);
 }
 
-.tm-badge.is-ok::before {
-  background: var(--dsw-alias-state-success-primary, #22c55e);
-}
-
 .tm-badge.is-warn {
   background: var(--dsw-alias-state-warn-tertiary, #fef5e7);
   color: var(--dsw-alias-label-primary, #1f2937);
 }
 
-.tm-badge.is-warn::before {
-  background: var(--dsw-alias-state-warn-primary, #f59e0b);
-}
-
 .tm-badge.is-err {
   background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #dc2626) 12%, transparent);
   color: var(--dsw-alias-label-primary, #1f2937);
-}
-
-.tm-badge.is-err::before {
-  background: var(--dsw-alias-state-error-primary, #dc2626);
 }
 
 /* ── 提示条 ── */
@@ -1949,7 +1928,12 @@
   background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, 0.06));
 }
 
-/* ── 下拉 / 选择（Radix） ── */
+/* ── 下拉（原生 select，设置页用） ── */
+
+.tm-sel-wrap {
+  position: relative;
+  display: block;
+}
 
 .tm-sel-trigger {
   display: inline-flex;
@@ -1959,22 +1943,21 @@
   width: 100%;
   min-width: 0;
   height: 32px;
-  padding: 0 9px;
+  padding: 0 30px 0 9px;
   border: 0.5px solid var(--dsw-alias-border-l2, #d1d5db);
   border-radius: 8px;
   background: var(--dsw-alias-bg-base, #fff);
   color: var(--dsw-alias-label-primary, #1f2937);
   font-size: 13px;
+  font-family: inherit;
   cursor: pointer;
   text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .tm-sel-trigger:hover:not(:disabled) {
   background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, 0.06));
-}
-
-.tm-sel-trigger[data-placeholder] {
-  color: var(--dsw-alias-label-tertiary, #9ca3af);
 }
 
 .tm-sel-trigger:disabled {
@@ -1982,11 +1965,14 @@
   cursor: default;
 }
 
-.tm-sel-value {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.tm-sel-arrow {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--dsw-alias-label-tertiary, #9ca3af);
+  pointer-events: none;
 }
 
 .tm-sel-content {
@@ -2221,8 +2207,6 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  padding: 18px 20px 36px;
 }
 
 .tm-settings-inner {
@@ -2231,6 +2215,14 @@
   display: grid;
   gap: 14px;
   min-width: 0;
+  /* 真正的滚动容器：宿主设置节可能只给固定高度并裁掉溢出，
+     所以这里必须自己接管滚动，否则内容一旦超过就再也拉不动。 */
+  flex: 1;
+  min-height: 0;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 36px;
 }
 
 .tm-settings-head {
@@ -2442,12 +2434,31 @@
 .tm-more-toggle {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   padding: 2px 0;
   border: 0;
   background: none;
   color: var(--dsw-alias-label-secondary, #6b7280);
   font-size: 12px;
   cursor: pointer;
+}
+
+.tm-more-toggle .tm-chevron {
+  transition: transform 0.15s ease;
+}
+
+.tm-more-toggle[aria-expanded='true'] .tm-chevron {
+  transform: rotate(180deg);
+}
+
+/* 产出正文元信息条：令牌底色，避免再光着一段灰 */
+.tm-output-metabar {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--dsw-alias-fill-l2, #f3f4f6);
+  color: var(--dsw-alias-label-secondary, #6b7280);
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .tm-more-toggle:hover {
@@ -2767,7 +2778,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  height: 30px;
+  padding: 0 12px;
   border-radius: 10px;
   border: 0.5px solid var(--dsw-alias-border-l2, #e5e7eb);
   background: var(--dsw-alias-bg-base, #fff);
@@ -2779,14 +2791,15 @@
 .tm-output-tab:hover { border-color: var(--dsw-alias-brand-primary, #2563eb); }
 
 .tm-output-tab.is-on {
-  background: var(--dsw-alias-fill-l2, #f3f4f6);
+  background: var(--dsw-alias-interactive-bg-active, rgba(38, 49, 72, 0.1));
   border-color: transparent;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tm-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
+  margin-left: 2px;
   border-radius: 50%;
   display: inline-block;
 }
@@ -2802,7 +2815,7 @@
 /* 产出文档区：宽度自适应（预览弹层仍限宽） */
 
 .tm-output-rendered.tm-outview-page {
-  max-width: none;
+  max-width: 860px;
   margin: 0;
   width: 100%;
   box-sizing: border-box;
@@ -2996,8 +3009,7 @@
   transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
 }
 
-.tm-sync-wrap:hover .tm-sync-pop,
-.tm-sync-wrap:focus-within .tm-sync-pop {
+.tm-sync-wrap.is-open .tm-sync-pop {
   opacity: 1;
   visibility: visible;
   transform: none;

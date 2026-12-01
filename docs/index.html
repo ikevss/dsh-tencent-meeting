@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dsh-tencent-meeting — 把腾讯会议接进 DeepSeek Harness</title>
-<meta name="description" content="腾讯会议官方 CLI 的薄封装：面板里管会议，对话里用工具，会后五份文档交给你配置的模型。MIT 开源。">
+<meta name="description" content="腾讯会议官方 CLI 的薄封装：面板里管会议，对话里用工具，会后六份排好版的文档交给你配置的模型。MIT 开源。">
 <style>
 /* ===== 设计变量 ===== */
 :root{
@@ -271,9 +271,10 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;margin-top:80px;font
 <div class="page">
 <header class="topbar">
   <div class="wrap topbar-in">
-    <div class="brand"><span class="mark">TM</span>dsh-tencent-meeting<span class="tag">v1.3.0</span></div>
+    <div class="brand"><span class="mark">TM</span>dsh-tencent-meeting<span class="tag">v1.5.2</span></div>
     <nav class="links">
       <a href="#cap"><span class="z">能做什么</span><span class="e">What it does</span></a>
+      <a href="#reports"><span class="z">产出报告</span><span class="e">Reports</span></a>
       <a href="#shots"><span class="z">界面</span><span class="e">Screens</span></a>
       <a href="#why"><span class="z">为什么值得用</span><span class="e">Why it holds up</span></a>
     </nav>
@@ -287,6 +288,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;margin-top:80px;font
         <summary class="menu-btn" aria-label="打开菜单"><span></span><span></span></summary>
         <div class="menu-panel">
           <a href="#cap"><span class="z">能做什么</span><span class="e">What it does</span></a>
+          <a href="#reports"><span class="z">产出报告</span><span class="e">Reports</span></a>
           <a href="#shots"><span class="z">界面</span><span class="e">Screens</span></a>
           <a href="#why"><span class="z">为什么值得用</span><span class="e">Why it holds up</span></a>
           <a href="#install"><span class="z">上手</span><span class="e">Setup</span></a>
@@ -308,8 +310,8 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;margin-top:80px;font
       <span class="e">Tencent Meeting,<br>inside DeepSeek Harness</span>
     </h1>
     <p class="lead reveal">
-      <span class="z">面板里管会议，对话里用工具，会后由你自己配置的模型产出五份文档。</span>
-      <span class="e blk">Manage meetings in a panel, drive them from tools in the conversation, and let your own DSH model turn a finished meeting into five documents.</span>
+      <span class="z">面板里管会议，对话里用工具，会后由你自己配置的模型产出六份排好版的文档。</span>
+      <span class="e blk">Manage meetings in a panel, drive them from tools in the conversation, and let your own DSH model turn a finished meeting into six laid-out documents.</span>
     </p>
     <p class="meta reveal">
       <span class="z">腾讯会议官方 CLI（<code>@tencentcloud/tmeet</code>）的一层薄封装 · MIT 开源 · 作者 ikevss</span>
@@ -334,7 +336,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;margin-top:80px;font
     </div>
 
     <figure class="hero-shot reveal">
-      <img src="screenshots/home.png" alt="腾讯会议面板：左侧进行中与历史会议列表，右侧详情页与参会人" width="1490" height="952">
+      <img src="screenshots/home.png" alt="腾讯会议面板：左侧进行中与历史会议列表，右侧详情页与参会人" width="1490" height="838">
       <figcaption class="cap"><span class="z">面板主页：左栏进行中/即将开始，右栏历史会议。</span><span class="e">Panel home: in-progress and upcoming on the left, history on the right.</span></figcaption>
     </figure>
   </div>
@@ -364,10 +366,53 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;margin-top:80px;font
         </p>
       </div>
       <div class="card reveal d2">
-        <h3><span class="ico">✦</span><span class="z">会后五份产出</span><span class="e">After the meeting</span></h3>
+        <h3><span class="ico">✦</span><span class="z">会后六份产出</span><span class="e">After the meeting</span></h3>
         <p>
-          <span class="z">会议洞察分析、公司视角纪要、投资人视角纪要、复盘报告、问答清单。素材优先逐字稿，其次腾讯智能纪要；两者都没有就停下并说明，不会只凭标题编一份。</span>
-          <span class="e blk">Five documents on demand: meeting insight, company-view minutes, investor-view minutes, review report and Q&amp;A list. Transcript first, smart minutes second; with neither, generation stops and says why.</span>
+          <span class="z">洞察分析、公司纪要、投资人纪要、复盘、Q&amp;A，再加一份「发芽」——把这场会当话题做多学科深挖。素材优先逐字稿，其次腾讯智能纪要；两者都没有就停下并说明，不会只凭标题编一份。</span>
+          <span class="e blk">Six documents on demand: meeting insight, company-view minutes, investor-view minutes, review, Q&amp;A — plus a sprout report that digs into the meeting from several academic angles. Transcript first, smart minutes second; with neither, generation stops and says why.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 报告层 -->
+  <section id="reports">
+    <p class="kicker reveal"><span class="e">The report layer</span><span class="z">产出不是一堆字</span></p>
+    <h2 class="reveal"><span class="z">每份产出，都是一份排好版的报告</span><span class="e">Every output is a laid-out report</span></h2>
+    <p class="sec-lede reveal">
+      <span class="z">结论横幅、指标卡、分区正文、证据块、行动清单、数据图表——卡片里直接看、全屏看、浏览器打开、导出 HTML，四处所见一致。</span>
+      <span class="e blk">Conclusion banner, metric cards, sections, evidence blocks, action lists, charts — the same in the card, full screen, a browser tab and an exported HTML file.</span>
+    </p>
+
+    <div class="split">
+      <figure class="shot reveal">
+        <img src="screenshots/output-insight.png" alt="洞察分析报告：结论横幅、指标卡与来源构成图" width="900" height="1250" loading="lazy">
+        <figcaption class="cap"><span class="z">洞察分析：先给结论和指标，再展开证据。</span><span class="e">Insight: conclusion and metrics first, evidence after.</span></figcaption>
+      </figure>
+      <div class="reveal d1">
+        <h3><span class="z">图表由模型自己决定</span><span class="e">Charts are the model's choice</span></h3>
+        <p>
+          <span class="z">正文里插入 <code>```viz</code> 声明图表，插件按白名单渲染 17 种图型：条形、柱形、环图、折线、面积、矩形树图、流程图、架构图、鱼骨图、思维导图、四象限、关系网络、桑基图、韦恩、表格、指标卡。选型跟着分析意图走：时间趋势用折线，分类比较用柱状，根因用鱼骨，二维定位用四象限。</span>
+          <span class="e blk">Declare a chart with a <code>```viz</code> block and it renders from a whitelist of 17 types — bar, column, donut, line, area, treemap, flow, architecture, fishbone, mind map, quadrant, network, sankey, venn, table, metrics. Selection follows the analytical intent.</span>
+        </p>
+        <ul class="fact">
+          <li><span class="z">17 种图型白名单</span><span class="e">17 whitelisted types</span></li>
+          <li><span class="z">数字只来自素材</span><span class="e">Figures only from material</span></li>
+          <li><span class="z">素材不够就不画</span><span class="e">No chart without data</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="split rev">
+      <figure class="shot reveal">
+        <img src="screenshots/output-sprout.png" alt="发芽报告：多学科深挖后的单页文档" width="900" height="1100" loading="lazy">
+        <figcaption class="cap"><span class="z">发芽：把一场会拆成多个学科视角去看。</span><span class="e">Sprout: one meeting, read through several disciplines.</span></figcaption>
+      </figure>
+      <div class="reveal d1">
+        <h3><span class="z">「发芽」是第六种产出</span><span class="e">A sixth output, called sprout</span></h3>
+        <p>
+          <span class="z">把这场会当一个话题：3–5 个学科视角各写一段核心问题、理论视角与代表人物；3–5 个意想不到的相关故事；写作与创作方向；学科交叉点；最后留几个开放问题让人接着想。产出是一份精致的单页 HTML。</span>
+          <span class="e blk">Treat the meeting as a topic: three to five academic angles with their core question, theoretical lens and representative figures; a few unexpected related stories; writing angles; cross-disciplinary links; and open questions to keep thinking with. The result is a polished single-page HTML document.</span>
         </p>
       </div>
     </div>
@@ -380,7 +425,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;margin-top:80px;font
 
     <div class="split">
       <figure class="shot reveal">
-        <img src="screenshots/outputs.png" alt="会后产出页签：会议洞察分析、公司视角纪要、投资人视角纪要、复盘报告、问答清单五份产出" width="1490" height="952">
+        <img src="screenshots/outputs.png" alt="会后产出页签：洞察分析、公司纪要、投资人纪要、复盘、Q&A 与发芽六份产出" width="1490" height="838">
         <figcaption class="cap"><span class="z">详情页页签：一场会的全部内容在一个页面里。</span><span class="e">Detail page tabs: everything about a meeting on one page.</span></figcaption>
       </figure>
       <div class="reveal d1">
@@ -399,7 +444,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;margin-top:80px;font
 
     <div class="split rev">
       <figure class="shot reveal">
-        <img src="screenshots/create.png" alt="新建会议弹窗：填内容、确认两步，底部有步骤指示" width="1490" height="952">
+        <img src="screenshots/create.png" alt="新建会议弹窗：填内容、确认两步，底部有步骤指示" width="1490" height="838">
         <figcaption class="cap"><span class="z">建会第一步：先选会议类型，三步走完。</span><span class="e">Creating a meeting: pick a type first, then three steps.</span></figcaption>
       </figure>
       <div class="reveal d1">

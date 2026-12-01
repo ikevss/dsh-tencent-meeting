@@ -267,6 +267,35 @@ export function installStatus(): { installing: boolean; lastMessage: string } {
   return { ...installState }
 }
 
+/* ── 最新版本探测（只读，失败静默） ── */
+
+/**
+ * 查 npm 上 @tencentcloud/tmeet 的最新版本，用于设置页提示「可升级」。
+ * 内存缓存 10 分钟；查不到就返回 null，界面不显示升级入口——不打扰人。
+ */
+let latestCache: { at: number; version: string | null } = { at: 0, version: null }
+async function fetchLatestCliVersion(): Promise<string | null> {
+  if (Date.now() - latestCache.at < 10 * 60_000) return latestCache.version
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 5000)
+  try {
+    const res = await fetch('https://registry.npmjs.org/@tencentcloud/tmeet/latest', {
+      signal: ctrl.signal,
+      headers: { accept: 'application/json' }
+    })
+    if (!res.ok) throw new Error(`http ${res.status}`)
+    const data = (await res.json()) as { version?: unknown }
+    const version = typeof data.version === 'string' && data.version.trim() ? data.version.trim() : null
+    latestCache = { at: Date.now(), version }
+    return version
+  } catch {
+    // 没网、被墙、限流：沿用上次结果，没有就当作没有新版
+    return latestCache.version
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function doInstall(version?: string): Promise<{ ok: boolean; message: string }> {
   if (installState.installing) return { ok: false, message: '已经在装了，请稍等。' }
   installState = { installing: true, lastMessage: '正在安装会议组件…' }
@@ -316,18 +345,21 @@ export function registerRoutes(deps: RouteDeps): () => void {
   }
 
   const handler = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    // 鉴权：与宿主自带 /api 同一条围栏
-    if (connection && typeof connection.requestRejection === 'function') {
-      try {
-        const rejection = connection.requestRejection({ headers: req.headers as any })
-        if (rejection === 401 || rejection === 403) {
-          fail(res, rejection, rejection === 401 ? '未登录或凭据无效。' : '没有访问权限。', 'unauthorized')
-          return
-        }
-      } catch {
-        fail(res, 401, '请求校验失败。', 'unauthorized')
+    // 鉴权：走宿主当前的身份校验（connection.requestRejection）。
+    // fail closed——宿主没提供这个能力、调用抛错、或明确回 401/403 时一律拒绝，不放行。
+    if (!connection || typeof connection.requestRejection !== 'function') {
+      fail(res, 401, '宿主没有提供身份校验能力，本次请求已被拒绝。', 'unauthorized')
+      return
+    }
+    try {
+      const rejection = connection.requestRejection({ headers: req.headers as any })
+      if (rejection === 401 || rejection === 403) {
+        fail(res, rejection, rejection === 401 ? '未登录或凭据无效。' : '没有访问权限。', 'unauthorized')
         return
       }
+    } catch {
+      fail(res, 401, '请求校验失败。', 'unauthorized')
+      return
     }
 
     const url = req.url || ''
@@ -407,6 +439,11 @@ export function registerRoutes(deps: RouteDeps): () => void {
         return
       }
 
+      if (method === 'GET' && path === '/setup/cli-version') {
+        send(res, 200, { latest: await fetchLatestCliVersion(), at: Date.now() })
+        return
+      }
+
       // ── 安装 ──
       if (method === 'GET' && path === '/setup/install-status') {
         send(res, 200, installStatus())
@@ -418,7 +455,8 @@ export function registerRoutes(deps: RouteDeps): () => void {
           fail(res, 400, '安装需要在界面上点一次确认。', 'confirm-required')
           return
         }
-        const r = await doInstall()
+        const wanted = typeof body.version === 'string' && body.version.trim() ? body.version.trim() : undefined
+        const r = await doInstall(wanted)
         send(res, r.ok ? 200 : 500, r)
         return
       }
