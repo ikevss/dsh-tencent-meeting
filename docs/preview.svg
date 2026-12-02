@@ -1,47 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Tencent Meeting panel beside five post-meeting documents">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Tencent Meeting panel beside a generated report page with metric cards and a chart">
   <rect width="640" height="300" fill="#FAFAFB"/>
-  <g opacity="0.5" stroke="#EDEEF0" stroke-width="1">
-    <path d="M0 75 H640 M0 150 H640 M0 225 H640"/>
-    <path d="M160 0 V300 M320 0 V300 M480 0 V300"/>
+
+  <!-- Left: the plugin panel in DSH -->
+  <rect x="28" y="36" width="256" height="228" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+  <path d="M28 50a14 14 0 0 1 14-14h228a14 14 0 0 1 14 14v18H28z" fill="#0B1220"/>
+  <rect x="42" y="44" width="11" height="11" rx="5.5" fill="#3D8BFF"/>
+  <rect x="61" y="47" width="62" height="5" rx="2.5" fill="#FFFFFF" opacity="0.62"/>
+  <circle cx="266" cy="49" r="4" fill="#FFFFFF" opacity="0.35"/>
+  <circle cx="252" cy="49" r="4" fill="#FFFFFF" opacity="0.35"/>
+
+  <!-- panel: active meeting card -->
+  <rect x="40" y="80" width="232" height="40" rx="9" fill="#F5A623" opacity="0.14"/>
+  <rect x="40" y="80" width="3" height="40" rx="1.5" fill="#F5A623"/>
+  <rect x="52" y="90" width="70" height="7" rx="3.5" fill="#C47A12"/>
+  <rect x="52" y="104" width="118" height="5" rx="2.5" fill="#C9CFD8"/>
+  <circle cx="256" cy="100" r="5" fill="#F5A623" opacity="0.5"/>
+
+  <!-- panel: two history rows -->
+  <rect x="40" y="128" width="232" height="38" rx="9" fill="#FFFFFF" stroke="#EEF0F3" stroke-width="1"/>
+  <rect x="52" y="138" width="58" height="7" rx="3.5" fill="#9AA3AF"/>
+  <rect x="52" y="152" width="104" height="5" rx="2.5" fill="#E3E6EB"/>
+
+  <rect x="40" y="174" width="232" height="38" rx="9" fill="#FFFFFF" stroke="#EEF0F3" stroke-width="1"/>
+  <rect x="52" y="184" width="72" height="7" rx="3.5" fill="#9AA3AF"/>
+  <rect x="52" y="198" width="92" height="5" rx="2.5" fill="#E3E6EB"/>
+
+  <!-- panel: tab strip = the six outputs -->
+  <g>
+    <rect x="40" y="226" width="30" height="14" rx="7" fill="#0B1220"/>
+    <rect x="76" y="226" width="30" height="14" rx="7" fill="#EDF0F4"/>
+    <rect x="112" y="226" width="30" height="14" rx="7" fill="#EDF0F4"/>
+    <rect x="148" y="226" width="30" height="14" rx="7" fill="#EDF0F4"/>
+    <rect x="184" y="226" width="30" height="14" rx="7" fill="#EDF0F4"/>
+    <rect x="220" y="226" width="30" height="14" rx="7" fill="#EDF0F4"/>
   </g>
 
-  <!-- Panel -->
-  <rect x="36" y="52" width="288" height="196" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
-  <path d="M36 68 a16 16 0 0 1 16 -16 h256 a16 16 0 0 1 16 16 v20 h-288 z" fill="#0B1220"/>
-  <rect x="52" y="60" width="10" height="10" rx="5" fill="#FFFFFF" opacity="0.85"/>
-  <rect x="70" y="62" width="72" height="6" rx="3" fill="#FFFFFF" opacity="0.55"/>
+  <!-- Right: a generated report page -->
+  <rect x="304" y="36" width="308" height="228" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
 
-  <rect x="48" y="98" width="264" height="34" rx="8" fill="#F5A623" opacity="0.16"/>
-  <rect x="58" y="108" width="58" height="6" rx="3" fill="#C47A12"/>
-  <rect x="58" y="119" width="96" height="5" rx="2.5" fill="#D9DDE3"/>
+  <!-- report header -->
+  <rect x="320" y="52" width="42" height="5" rx="2.5" fill="#3D8BFF"/>
+  <rect x="320" y="68" width="126" height="13" rx="4" fill="#0B1220"/>
+  <rect x="320" y="89" width="176" height="5" rx="2.5" fill="#D9DDE3"/>
 
-  <rect x="48" y="140" width="264" height="34" rx="8" fill="#FFFFFF" stroke="#EEF0F3" stroke-width="1"/>
-  <rect x="58" y="150" width="58" height="6" rx="3" fill="#9AA3AF"/>
-  <rect x="58" y="161" width="96" height="5" rx="2.5" fill="#E3E6EB"/>
+  <!-- metric cards -->
+  <g>
+    <rect x="320" y="106" width="86" height="44" rx="8" fill="#F2F4F8"/>
+    <rect x="330" y="116" width="34" height="12" rx="4" fill="#1F3A93"/>
+    <rect x="330" y="136" width="52" height="5" rx="2.5" fill="#B9C0CB"/>
 
-  <rect x="48" y="182" width="264" height="34" rx="8" fill="#FFFFFF" stroke="#EEF0F3" stroke-width="1"/>
-  <rect x="58" y="192" width="58" height="6" rx="3" fill="#9AA3AF"/>
-  <rect x="58" y="203" width="96" height="5" rx="2.5" fill="#E3E6EB"/>
+    <rect x="414" y="106" width="86" height="44" rx="8" fill="#F2F4F8"/>
+    <rect x="424" y="116" width="38" height="12" rx="4" fill="#1F3A93"/>
+    <rect x="424" y="136" width="44" height="5" rx="2.5" fill="#B9C0CB"/>
 
-  <rect x="48" y="224" width="88" height="5" rx="2.5" fill="#D9DDE3"/>
+    <rect x="508" y="106" width="88" height="44" rx="8" fill="#F2F4F8"/>
+    <rect x="518" y="116" width="28" height="12" rx="4" fill="#1F3A93"/>
+    <rect x="518" y="136" width="56" height="5" rx="2.5" fill="#B9C0CB"/>
+  </g>
 
-  <!-- Documents -->
-  <rect x="352" y="52" width="252" height="196" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
-  <rect x="368" y="70" width="34" height="10" rx="5" fill="#C47A12"/>
-  <rect x="410" y="68" width="96" height="14" rx="4" fill="#0B1220"/>
+  <!-- chart block: donut = source composition -->
+  <rect x="320" y="162" width="276" height="86" rx="9" fill="#FBFBFC" stroke="#EDEFF2" stroke-width="1"/>
+  <g transform="translate(372 205)">
+    <circle r="27" fill="none" stroke="#EDF0F4" stroke-width="13"/>
+    <circle r="27" fill="none" stroke="#1F3A93" stroke-width="13" stroke-dasharray="104 70" stroke-dashoffset="0" transform="rotate(-90)"/>
+    <circle r="27" fill="none" stroke="#1F7A5C" stroke-width="13" stroke-dasharray="37 137" stroke-dashoffset="-104" transform="rotate(-90)"/>
+    <circle r="27" fill="none" stroke="#C7CDD6" stroke-width="13" stroke-dasharray="29 145" stroke-dashoffset="-141" transform="rotate(-90)"/>
+  </g>
+  <rect x="424" y="182" width="58" height="6" rx="3" fill="#1F3A93"/>
+  <rect x="486" y="182" width="48" height="6" rx="3" fill="#C7CDD6"/>
+  <rect x="424" y="200" width="46" height="6" rx="3" fill="#1F7A5C"/>
+  <rect x="474" y="200" width="60" height="6" rx="3" fill="#C7CDD6"/>
+  <rect x="424" y="218" width="66" height="5" rx="2.5" fill="#D9DDE3"/>
 
-  <rect x="368" y="100" width="220" height="26" rx="6" fill="#F4F5F7"/>
-  <rect x="368" y="108" width="70" height="10" rx="5" fill="#C7CDD6"/>
-
-  <rect x="368" y="136" width="220" height="26" rx="6" fill="#F4F5F7"/>
-  <rect x="368" y="144" width="96" height="10" rx="5" fill="#C7CDD6"/>
-
-  <rect x="368" y="172" width="220" height="26" rx="6" fill="#F4F5F7"/>
-  <rect x="368" y="180" width="56" height="10" rx="5" fill="#C7CDD6"/>
-
-  <circle cx="392" cy="222" r="5" fill="#F5A623"/>
-  <circle cx="420" cy="222" r="5" fill="#C7CDD6"/>
-  <circle cx="448" cy="222" r="5" fill="#C7CDD6"/>
-  <circle cx="476" cy="222" r="5" fill="#C7CDD6"/>
-  <circle cx="504" cy="222" r="5" fill="#C7CDD6"/>
+  <!-- quoted evidence chip -->
+  <rect x="320" y="250" width="132" height="6" rx="3" fill="#E3E6EB"/>
+  <rect x="458" y="250" width="90" height="6" rx="3" fill="#E3E6EB"/>
+  <rect x="554" y="250" width="42" height="6" rx="3" fill="#E3E6EB"/>
 </svg>

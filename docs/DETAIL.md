@@ -1,1 +1,1 @@
-![Tencent Meeting panel beside the five post-meeting documents](preview.svg)
+![The Tencent Meeting panel beside a generated report page: the plugin panel and its six outputs on the left, an insight analysis report with metric cards and a source composition chart on the right](preview.svg)

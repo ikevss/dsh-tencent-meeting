@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Planned work is tracked in [ROADMAP.md](ROADMAP.md).
 
+## [1.5.3] - 2026-12-02
+
+### Changed
+
+- **插件市场元数据订正**：市场详情页的 `meta.description` 仍写「五份会后文档」，而 1.5.2 起已是六类（新增「发芽」）。中英文描述改写为六类，并补上报告页形态（结论横幅、指标卡、图表块）与 17 种图型、9 条 `tm-*` 技能的事实。
+- **详情页预览图重做**：`docs/preview.svg` 原为占位版式，现按真实界面重绘——左侧腾讯会议面板（含六类产出页签），右侧报告页（结论横幅、四张指标卡、来源构成环图、证据条）。符合 DSH 详情页契约：640×300 自包含 SVG，无 `<text>`／字体／`<script>`／`<style>`／`foreignObject`／外链，明暗主题都可读。
+
+### Added
+
+- **精选插件市场**：新增 `dsh-tencent-meeting-market` 包与 `ikevss/dsh-tencent-meeting-market` 仓库，把本插件登记进一份自建索引，让「插件 → 发现」里除了官方大市场之外还有一份小而精选的来源（腾讯会议 + 开放插件市场）。索引本体是公开静态 JSON，格式为 DSH 插件市场索引格式 1，已用官方校验器 `@deepseek-ai/dsh-plugin-market-index` 验证通过。
+
 ## [1.5.2] - 2026-12-01
 
 ### Documentation
