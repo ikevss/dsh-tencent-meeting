@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Planned work is tracked in [ROADMAP.md](ROADMAP.md).
 
+## [1.6.2] - 2026-12-15
+
+### Added
+
+- **推广素材包** `docs/promote.md`：可直接复制的一句话、30 秒朋友圈文案、小红书/公众号长文案、知乎/即刻版、X/English 版，以及配图清单和发布注意事项。
+- **收录徽标**：中/英文 README 增加「Listed on DSH Plugin」与本仓库 `dsh-plugin` topic 徽标，方便其他目录与读者确认收录状态。
+- **官网 SEO**：补齐绝对地址的 `og:image`、`og:url`、Twitter Card、canonical 与 `SoftwareApplication` JSON-LD，分享到社交平台时能正确带图与标题。
+
 ## [1.6.1] - 2026-12-15
 
 ### Fixed

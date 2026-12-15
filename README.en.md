@@ -7,6 +7,8 @@
 [![npm](https://img.shields.io/npm/v/dsh-tencent-meeting?style=flat-square)](https://www.npmjs.com/package/dsh-tencent-meeting)
 [![license](https://img.shields.io/github/license/ikevss/dsh-tencent-meeting?style=flat-square)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/ikevss/dsh-tencent-meeting?style=flat-square)](https://github.com/ikevss/dsh-tencent-meeting/stargazers)
+[![Listed on DSH Plugin](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/ikevss/dsh-tencent-meeting)
+[![DSH plugin topic](https://img.shields.io/badge/topic-dsh--plugin-0e7490?style=flat-square)](https://github.com/topics/dsh-plugin)
 
 ![The Tencent Meeting panel in DeepSeek Harness](docs/screenshots/outputs.png)
 
