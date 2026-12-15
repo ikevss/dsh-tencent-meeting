@@ -84,7 +84,7 @@
 可以。点「逐字稿」页签，把会上的文字粘贴进去，再回到「会后产出」生成。
 
 **支持哪些系统？**
-Windows 10/11、macOS 12+、Linux（x64 与 ARM64）。
+Windows 10/11、macOS 12+、Linux（x64 与 ARM64）。需要 DeepSeek Harness 0.2.2-rc.5（0.2 线）或 0.3.0-rc.2（0.3 线）。
 
 **遇到问题，或者想要新功能？**
 到 [GitHub Issues](https://github.com/ikevss/dsh-tencent-meeting/issues) 说一声。

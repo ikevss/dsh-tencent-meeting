@@ -84,7 +84,7 @@ Only to the model provider you selected in DeepSeek Harness, and only when you c
 Yes. Open the **Transcript** tab, paste the text from the meeting, then go back to **Post-meeting outputs** and generate.
 
 **Which systems are supported?**
-Windows 10/11, macOS 12+, Linux (x64 and ARM64).
+Windows 10/11, macOS 12+, Linux (x64 and ARM64). Requires DeepSeek Harness 0.2.2-rc.5 (0.2 line) or 0.3.0-rc.2 (0.3 line).
 
 **Found a bug, or want a feature?**
 Open an issue on [GitHub Issues](https://github.com/ikevss/dsh-tencent-meeting/issues).
