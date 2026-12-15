@@ -173,7 +173,7 @@ function registerOne(skills: any, def: SkillDef): () => void {
 }
 
 export function registerSkills(ctx: Context): () => void {
-  const skills = (ctx as any).get?.('skills') as any
+  const skills = ((ctx as any).skills ?? (ctx as any).get?.('skills')) as any
   if (!skills || typeof skills.register !== 'function') return () => {}
 
   const disposers: Array<() => void> = []

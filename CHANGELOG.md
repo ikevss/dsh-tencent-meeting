@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Planned work is tracked in [ROADMAP.md](ROADMAP.md).
 
+## [1.6.0] - 2026-12-15
+
+### Added
+
+- **兼容 DSH 0.3.0-rc.2**（同时保持 0.2.2-rc.5 可用）：
+  - HTTP 路由改为声明 `auth: 'required'`，由 WebServer 的路由准入完成鉴权并把 `peer` 传进 handler；handler 没拿到 `peer` 时（0.2.2-rc.5 还没有路由级 auth）回退调用 `connection.admit`，更老的宿主再用已移除的 `connection.requestRejection` 兜底。0.3.0 移除了 `requestRejection`，旧写法会让每一条 `/tmeet/api/*` 请求都 401。
+  - 工具与技能注册优先使用注入的 `ctx.tools` / `ctx.skills`（0.3.0 起按调用作用域归属），`ctx.get` 只作旧宿主兜底。
+  - `engines.dsh` 改为 `^0.2.2-rc.5 || ^0.3.0-rc.2`：声明实际验证过的两条版本线，不再对所有未来版本放行。
+- **客户端运行时按 React 19 适配**：Radix 组件本身已支持 React 19，源码没有用到 React 19 移除的 API；升级开发依赖（`react`/`react-dom` `19.3.1`、`@types/react` `19.3`），`@deepseek-ai/cordis` `4.2.0`、`@deepseek-ai/schemastery` `3.20.0`、`@deepseek-ai/dsh-tools` `0.3.0-rc.2`，宿主与客户端两侧类型检查通过。
+
 ## [1.5.3] - 2026-12-02
 
 ### Changed

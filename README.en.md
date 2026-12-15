@@ -56,8 +56,8 @@ All tools are registered on the DSH tool bus. Read-only tools declare `isConcurr
 
 | Component | Minimum | Notes |
 | --- | --- | --- |
-| DSH | `0.2.1` and up | Verified on `0.2.2-rc.5`, both `dsh web` and the desktop build. |
-| Node.js | `22` | Matches the DSH host runtime. |
+| DSH | `0.2.2-rc.5` (0.2 line) / `0.3.0-rc.2` (0.3 line) and up | The start of both version lines is supported; works on `dsh web` and the desktop build. |
+| Node.js | `22` (DSH 0.2 line) / `24.22.3` (DSH 0.3 line) | The plugin itself runs on Node 22+; from DSH 0.3.0 the host itself requires Node `24.22.3` or `26.13.1` and up. |
 | Tencent Meeting CLI | `1.1.0` | `@tencentcloud/tmeet`. Version `1.1.0` is the first release with `record content`, which the todos output depends on. |
 
 The plugin does not redistribute the Tencent Meeting CLI. When the component is missing the panel shows an **Install meeting component** button; press it once and the plugin runs `npm i -g @tencentcloud/tmeet@1.1.0` with progress shown. Nothing is installed without that click, and you can always install it yourself beforehand. It carries no copy of `cordis`, `schemastery` or `dsh-tools`; those come from the host through `peerDependencies`.
@@ -66,8 +66,8 @@ The plugin does not redistribute the Tencent Meeting CLI. When the component is 
 
 | Layer | Requirement | What breaks when it is older |
 | --- | --- | --- |
-| DSH | `0.2.1` | The bundle manifest, tool bus and client slots this plugin uses do not exist below it. Current release `0.2.2-rc.5` is the tested target. |
-| Node.js | `22` | Matching the host runtime; the plugin spawns the CLI through Node. |
+| DSH | `0.2.2-rc.5` / `0.3.0-rc.2` | Below it, the route-level admission, tool bus and client slots this plugin relies on are incomplete; `0.2.2-rc.5` and `0.3.0-rc.2` are the tested starts of the two version lines. |
+| Node.js | `22` (DSH 0.2 line) / `24.22.3` (DSH 0.3 line) | Matching the host runtime; the plugin spawns the CLI through Node. |
 | Tencent Meeting CLI | `1.1.0` | Reading recording content, searching meetings and todos need `record content` / `meeting search`, added in `1.1.0`. Older versions get a "needs upgrade" state, not silent failures. |
 
 **Systems.** Windows 10/11 x64, macOS 12+ (Apple Silicon and Intel), Linux x64 and ARM64. The binary is located inside the installed npm package by its real platform filename, so a supported system is found rather than reported missing.

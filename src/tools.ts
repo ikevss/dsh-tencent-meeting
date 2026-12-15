@@ -862,7 +862,8 @@ export function buildTools(ctx: Context, cfg: ToolsConfig) {
 }
 
 export function registerTools(ctx: Context, cfg: ToolsConfig): () => void {
-  const tools = (ctx as any).get?.('tools') as any
+  // 0.3.0 起工具注册按调用作用域归属，优先用注入的 ctx.tools；ctx.get 作为旧宿主兜底。
+  const tools = ((ctx as any).tools ?? (ctx as any).get?.('tools')) as any
   if (!tools || typeof tools.register !== 'function') return () => {}
   const defs = buildTools(ctx, cfg)
   const disposers: Array<() => void> = []

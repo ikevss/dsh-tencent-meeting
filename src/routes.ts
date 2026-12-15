@@ -3,8 +3,10 @@
  *
  * 为什么走 webServer 而不是 connection.fetch.register：
  *   `connection.fetch.register` 只接受精确路径，而这里要的是一棵子树（/tmeet/api/... 十几条）；
- *   webServer.register({kind:'prefix'}) 直接给一棵子树，鉴权自己调 connection.requestRejection，
- *   与宿主自带路由同一条围栏。superIR 版踩过 connection.rpc.handle 的坑（外部插件必抛），这里不用它。
+ *   webServer.register({kind:'prefix'}) 直接给一棵子树，鉴权走宿主的 WebServer 路由准入
+ *   （0.3.0 起由路由的 auth:'required' + connection 的 webserver/authorize 完成；0.2.2-rc.5
+ *   还没有路由级 auth，彼时 handler 拿不到 peer，需自己调 connection.admit）。
+ *   superIR 版踩过 connection.rpc.handle 的坑（外部插件必抛），这里不用它。
  *
  * 响应纪律：永不返回堆栈；错误统一 { error, code }，4xx 用对状态码。
  */
@@ -331,23 +333,45 @@ export function registerRoutes(deps: RouteDeps): () => void {
     eventDeps.ctx = { binary: deps.getConfig().binary, timeoutMs: deps.getConfig().timeoutMs }
   }
 
-  const handler = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    // 鉴权：走宿主当前的身份校验（connection.requestRejection）。
-    // fail closed——宿主没提供这个能力、调用抛错、或明确回 401/403 时一律拒绝，不放行。
-    const connection = getConnection()
-    if (!connection || typeof connection.requestRejection !== 'function') {
-      fail(res, 401, '宿主没有提供身份校验能力，本次请求已被拒绝。', 'unauthorized')
-      return
-    }
-    try {
-      const rejection = connection.requestRejection({ headers: req.headers as any })
-      if (rejection === 401 || rejection === 403) {
-        fail(res, rejection, rejection === 401 ? '未登录或凭据无效。' : '没有访问权限。', 'unauthorized')
+  const handler = async (req: IncomingMessage, res: ServerResponse, peer?: unknown): Promise<void> => {
+    // 鉴权：DSH 0.3.0 起 webServer 按路由的 auth:'required' 完成校验，并把 peer 传进来——
+    // handler 收到 peer 就说明请求已经过准入。0.2.2-rc.5 还没有路由级 auth，handler 不会有
+    // peer，需要插件自己调 connection.admit（0.3.0 移除了旧的 requestRejection，保留它只作陈旧宿主兜底）。
+    // fail closed——宿主没提供身份校验能力、调用抛错、或明确回 401/403/503 时一律拒绝，不放行。
+    if (!peer) {
+      const connection = getConnection()
+      const admit = connection && typeof connection.admit === 'function' ? connection.admit.bind(connection) : null
+      const legacy =
+        !admit && connection && typeof connection.requestRejection === 'function'
+          ? connection.requestRejection.bind(connection)
+          : null
+      if (!admit && !legacy) {
+        fail(res, 401, '宿主没有提供身份校验能力，本次请求已被拒绝。', 'unauthorized')
         return
       }
-    } catch {
-      fail(res, 401, '请求校验失败。', 'unauthorized')
-      return
+      try {
+        let rejection: number | undefined
+        if (admit) {
+          const admission = admit({ headers: req.headers as any })
+          if (admission && typeof admission === 'object' && 'rejection' in admission) {
+            rejection = (admission as { rejection?: number }).rejection
+          }
+        } else {
+          rejection = legacy!({ headers: req.headers as any })
+        }
+        if (rejection === 401 || rejection === 403 || rejection === 503) {
+          fail(
+            res,
+            rejection,
+            rejection === 401 ? '未登录或凭据无效。' : rejection === 403 ? '没有访问权限。' : '身份服务暂时不可用。',
+            'unauthorized'
+          )
+          return
+        }
+      } catch {
+        fail(res, 401, '请求校验失败。', 'unauthorized')
+        return
+      }
     }
 
     const url = req.url || ''
@@ -1228,7 +1252,8 @@ export function registerRoutes(deps: RouteDeps): () => void {
     }
   }
 
-  const dispose = webServer.register({ kind: 'prefix', path: ROUTE_PREFIX, handler })
+  // auth:'required' 在 0.2.2-rc.5 会被忽略（那一版 webServer 还没有该字段），由 handler 内的显式校验兜底。
+  const dispose = webServer.register({ kind: 'prefix', path: ROUTE_PREFIX, handler, auth: 'required' })
   return () => {
     disposeAuth()
     void stopEventConsumers()
