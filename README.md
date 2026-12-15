@@ -169,6 +169,10 @@ npm run check         # 对两个产物跑 node --check
 
 </details>
 
+## 收录声明
+
+本项目授权 DSH Plugin（[dsh-plugin.org](https://dsh-plugin.org/)）收录本仓库，并在该站展示插件信息。
+
 ## 许可证与声明
 
 MIT，版权归 ikevss，2026 年。见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。

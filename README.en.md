@@ -163,6 +163,10 @@ Issues and requests: [github.com/ikevss/dsh-tencent-meeting](https://github.com/
 
 </details>
 
+## Listing statement
+
+This project authorises DSH Plugin ([dsh-plugin.org](https://dsh-plugin.org/)) to list this repository and display its plugin information.
+
 ## Licence and notices
 
 MIT, copyright ikevss, 2026. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
