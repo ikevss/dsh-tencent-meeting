@@ -1,5 +1,5 @@
 /**
- * 设置页：模型（供应商 → 模型两级）/ agent 预设 / 四份产出技能开关 / CLI 路径 / 缓存清理。
+ * 设置页：模型（供应商 → 模型两级）/ agent 预设 / 六份产出技能开关 / CLI 路径 / 缓存清理。
  *
  * 保存纪律：保存失败的原文照抄给用户看（后端会给出「偏好保存失败：EACCES …」这种），
  * 不吞成一句「保存失败」——否则用户不知道该改哪。
@@ -157,7 +157,7 @@ export function SettingsView(props: SettingsProps): React.ReactElement {
       ) : null}
 
       <Card>
-        <CardHeader title="生成用的模型" sub="四份会后产出与 AI 认人都用这个模型" />
+        <CardHeader title="生成用的模型" sub="六份会后产出与 AI 认人都用这个模型" />
         <div className="tm-card-b tm-stack" style={{ gap: 12 }}>
           <Field label="供应商" htmlFor="tm-set-provider">
             <Select

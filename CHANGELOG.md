@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Planned work is tracked in [ROADMAP.md](ROADMAP.md).
 
+## [1.6.1] - 2026-12-15
+
+### Fixed
+
+- **过时文案**：会后产出页脚的「五份产出」、产出页签提示「四份用你自己的模型生成」、设置页「四份会后产出与 AI 认人都用这个模型」，以及 `tm-meeting-brief` 技能里只列了四类产出的说明，统一改成六份/六类（1.5.2 新增「洞察分析」与「发芽」后遗漏）。
+- **窄面板顶栏**：面板宽度 ≤900px 时，「同步」与右侧「设置 / AI 对话」原本分成两行且一右一左；现在保持在同一行，操作不再散落。
+
+### Documentation
+
+- **README（中/英）重写**：面向日常办公用户，以「3 步用上（不用命令行）」开头，用大白话说明六份文档、报告样式、安全边界和常见问题；技术细节收进折叠区；新增 GitHub Star 引导。
+- **官网 `docs/index.html` 重做**：更简洁的现代版式；突出首屏价值、三步上手图示（新增「添加插件」对话框截图 `docs/screenshots/install.png`）、六份文档卡片、报告样式展示与 Star 引导。
+- 同步更新截图清单 `docs/screenshots/README.md`。
+
 ## [1.6.0] - 2026-12-15
 
 ### Added

@@ -1069,7 +1069,7 @@ function Toc(props: {
     { key: 'transcript', label: '逐字稿', hint: '谁在什么时候说了什么' },
     { key: 'minutes', label: '纪要', hint: '腾讯侧生成的纪要' },
     { key: 'todos', label: '待办', hint: '材料里出现的待办事项' },
-    { key: 'outputs', label: '会后产出', hint: '四份用你自己的模型生成' }
+    { key: 'outputs', label: '会后产出', hint: '六份用你自己的模型生成' }
   ]
   const groups: Array<{ id: string; title: string; keys: Pane[] }> = [
     { id: 'info', title: '会议信息', keys: ['overview'] },
@@ -2237,7 +2237,7 @@ function ReviewCard(props: {
   )
 }
 
-/** 会后产出页签：五份产出，点哪个看哪份 */
+/** 会后产出页签：六份产出，点哪个看哪份 */
 function OutputsPane(props: {
   meetingId: string
   gen: ContentStates['gen']
@@ -2448,7 +2448,7 @@ function OutputsPane(props: {
         />
       )}
       <p className="tm-hint">
-        五份产出都用你在设置页选的模型生成；素材优先逐字稿，缺了才用腾讯纪要，两者都没有会直接说没有素材、不编内容。
+        六份产出都用你在设置页选的模型生成；素材优先逐字稿，缺了才用腾讯纪要，两者都没有会直接说没有素材、不编内容。
       </p>
       {preview && outputs[preview] ? (
         <OutputPreview

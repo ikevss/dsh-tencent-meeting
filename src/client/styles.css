@@ -2269,9 +2269,10 @@
 
   .tm-right-head {
     padding: 12px 12px 8px;
-    /* 窄面板下标题与操作分成两行：原来按钮竖着居中在标题和副标题之间，读起来是断的 */
-    flex-direction: column;
-    align-items: stretch;
+    /* 窄面板下同步与右上的设置/助手保持在同一行：原来分成两行会让操作看起来散落 */
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
@@ -3296,5 +3297,4 @@
 @container tm (max-width: 30rem) {
   
   .tm-topbar-btn { padding: 0 8px; }
-}
 }

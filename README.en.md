@@ -1,241 +1,172 @@
-# dsh-tencent-meeting
+# Tencent Meeting × DeepSeek Harness
 
-Tencent Meeting inside DeepSeek Harness: manage meetings in a panel, drive them from tools in the conversation, and let your own DSH model turn a finished meeting into six documents.
+[简体中文](README.md) | English
 
-This package is a thin shell around the official Tencent Meeting CLI (`@tencentcloud/tmeet`). Every meeting fact comes from that CLI. Every generated document comes from the model or the agent preset you configured in DSH.
+**Finish a meeting, get the documents.** Manage Tencent Meeting inside DeepSeek Harness — see your meetings, read transcripts, create or update meetings — and let your own AI model write six well-laid-out documents afterward.
 
-![Tencent Meeting panel in DSH](docs/screenshots/home.png)
+[![npm](https://img.shields.io/npm/v/dsh-tencent-meeting?style=flat-square)](https://www.npmjs.com/package/dsh-tencent-meeting)
+[![license](https://img.shields.io/github/license/ikevss/dsh-tencent-meeting?style=flat-square)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/ikevss/dsh-tencent-meeting?style=flat-square)](https://github.com/ikevss/dsh-tencent-meeting/stargazers)
+
+![The Tencent Meeting panel in DeepSeek Harness](docs/screenshots/outputs.png)
+
+## Three steps (no technical skills needed)
+
+You need: DeepSeek Harness installed, and a Tencent Meeting account. About two minutes.
+
+**Step 1 · Install the plugin**
+Open DeepSeek Harness → click **Plugins** in the left sidebar → click **Add plugin** at the top right → enter `dsh-tencent-meeting` → click **Install**. Restart DeepSeek Harness when it finishes.
+
+![Plugins page: add a plugin, entering dsh-tencent-meeting](docs/screenshots/install.png)
+
+**Step 2 · Connect Tencent Meeting**
+A **Tencent Meeting** icon appears in the sidebar. Open it and click **Authorise**; sign in and approve in your browser. The first time, you will see **Install meeting component** — click it once and wait.
+
+**Step 3 · Let the AI write the documents**
+Open a finished meeting → switch to **Post-meeting outputs** → pick one → click **Generate**. After a few seconds the document is ready, and you can export it.
+
+> Prefer the terminal? `dsh plugin --profile desktop add dsh-tencent-meeting`
 
 ## What it does
 
-**In the panel.** A Tencent Meeting icon appears in the DSH sidebar. The home view separates in-progress and upcoming meetings from history; open any meeting for a detail page with tabs for transcript, smart minutes, timeline, todos and generated outputs. Creating, editing and cancelling meetings happens here too.
+- **See and search meetings** in a panel: in progress, upcoming and history, searchable by subject or meeting code.
+- **Read the material**: transcript, Tencent smart minutes, timeline and todos all on one page per meeting.
+- **Create / update / cancel meetings** without leaving DSH. Every write shows a preview first and commits only after you confirm.
+- **Post-meeting documents**: six kinds; generate only the ones you want.
+- **Use it in chat**: 14 `tm_*` tools are registered with DSH.
 
-**In the conversation.** Fourteen `tm_*` tools are registered with DSH, covering list, search, read, create, update, cancel and minutes retrieval — no need to leave the chat. Any tool that asks which meeting accepts either the meeting ID or the 9-digit meeting code.
+## Six documents
 
-**After the meeting.** Six documents, produced on demand by your own model: meeting insight (how the room actually behaved — who drove it, who stayed quiet, with quoted evidence); company-view minutes for internal circulation; investor-view minutes for outside readers; a review on what to change next time; a Q&A list of what was asked and what was left unanswered; and a sprout report that digs into the meeting from several academic angles. Nine `tm-*` skills cover scheduling, briefs, meeting writes and these six outputs, and the six can be turned off individually in settings.
-
-Each output renders as a self-contained report page: conclusion banner, metric cards, source breakdown, then sections, evidence blocks, action lists and charts. It looks the same inline, full screen, in a browser tab and as an exported HTML file.
-
-**Charts are the model's choice.** Declare one with a ` ```viz ` block (JSON) and the plugin renders it from a whitelist of 17 types — bar, column, donut, pie, line, area, treemap, flow, architecture, fishbone, mind map, quadrant, network, sankey, venn, table, metrics. Selection follows the analytical intent: trends use lines, comparisons use bars, root causes use a fishbone, two-dimensional positioning uses a quadrant. **Every number in a chart must come from the material**; when the material cannot support a chart, no chart is drawn.
-
-Source material follows a strict order: verbatim transcript first, Tencent smart minutes second. With neither present, generation stops and says why instead of inventing minutes from a title.
-
-![Insight report: conclusion banner, metric cards and source breakdown](docs/screenshots/output-insight.png)
-
-![Sprout report: a single-page document after a multi-angle deep dive](docs/screenshots/output-sprout.png)
-
-## Why it is worth using
-
-- **Writes are previewed before they happen.** Create, update, cancel, invite, participant edits and recording-permission requests all show what is about to change; nothing reaches Tencent Meeting until you confirm. Cancelling cannot be undone, and the confirmation shows the subject, time and meeting code first.
-- **It does not fill gaps.** Missing material is reported as missing — no invented figures, no fabricated conclusions. Investor-view minutes summarise; they do not advise.
-- **Credential boundaries are explicit.** The plugin never reads, copies or prints anything under `~/.tmeet`; sign-in stays with the CLI and only the authorisation link is relayed. Meeting data reaches only the model provider you configured, and only when you generate.
-- **A thin shell, easy to read.** No bundled copy of `cordis`, `schemastery` or `dsh-tools` (they arrive as host peer dependencies), and no meeting mirror written to disk.
-
-## Tool reference
-
-All tools are registered on the DSH tool bus. Read-only tools declare `isConcurrencySafe: () => true`. Write tools take `confirm` and do nothing without it.
-
-| Tool | What it returns |
+| Document | What it writes |
 | --- | --- |
-| `tm_status` | One-screen self check: CLI path and version, login state, capabilities, active preferences. Never returns secrets. |
-| `tm_meeting_list` | Upcoming or ended meetings from the local snapshot. Pass `refresh: true` to hit the API instead of the snapshot. |
-| `tm_meeting_get` | One meeting: time, meeting code, join link, subject, and the settings that are actually in force after enterprise policy. |
-| `tm_meeting_create` | Creates a meeting. Two-phase: preview first, submit on `confirm: true`. |
-| `tm_meeting_update` | Changes a meeting. Two-phase, and reads the current recording and transcription settings back before patching so they are not reset to CLI defaults. |
-| `tm_meeting_cancel` | Cancels a meeting. Two-phase. |
-| `tm_meeting_search` | Keyword search across meetings. A time window wider than 31 days is clamped automatically. |
-| `tm_record_summary` | Recording content: smart minutes, full transcript, speaker-segmented transcript, timeline, todos. |
-| `tm_meeting_brief` | Generates a one-page brief (decisions, action items, open questions, risks) with your DSH model. |
-| `tm_participants` | Participant list from the Tencent Meeting report, plus any locally added names. |
-| `tm_output` | Lists, reads or deletes the six post-meeting outputs generated earlier. |
-| `tm_plugin_info` | Package version, available models, available agent presets, installed skills, CLI diagnostics. |
-| `tm_review_plan` | Decides which review lens fits a meeting (17 types), what material is available, and what is missing. Local only, no Tencent quota. |
-| `tm_review_participation` | Who spoke how much (segments, characters, share) and who stayed silent, from the local transcript and roster. |
+| **Insight analysis** | How the meeting was run: who led, who stayed silent, what went unsaid — with quotes. |
+| **Company minutes** | Internal record: what was discussed, decided, who does what, what is still open. |
+| **Investor minutes** | External-facing summary: key figures, growth drivers, risks, management's position. |
+| **Review** | What went well, what to change, how to run the next one. |
+| **Q&A list** | Who asked what, how it was answered, which questions went unanswered. |
+| **Sprout report** | Takes the meeting as a topic and explores it through several disciplines, with stories and open questions. |
 
-## Requirements
+Material priority: transcript first, Tencent smart minutes second. With neither, it stops and tells you there is no material — it does not invent minutes from the title alone. Material over 60k characters is truncated, and the document says so.
 
-| Component | Minimum | Notes |
-| --- | --- | --- |
-| DSH | `0.2.2-rc.5` (0.2 line) / `0.3.0-rc.2` (0.3 line) and up | The start of both version lines is supported; works on `dsh web` and the desktop build. |
-| Node.js | `22` (DSH 0.2 line) / `24.22.3` (DSH 0.3 line) | The plugin itself runs on Node 22+; from DSH 0.3.0 the host itself requires Node `24.22.3` or `26.13.1` and up. |
-| Tencent Meeting CLI | `1.1.0` | `@tencentcloud/tmeet`. Version `1.1.0` is the first release with `record content`, which the todos output depends on. |
+## What a report looks like
 
-The plugin does not redistribute the Tencent Meeting CLI. When the component is missing the panel shows an **Install meeting component** button; press it once and the plugin runs `npm i -g @tencentcloud/tmeet@1.1.0` with progress shown. Nothing is installed without that click, and you can always install it yourself beforehand. It carries no copy of `cordis`, `schemastery` or `dsh-tools`; those come from the host through `peerDependencies`.
+Each output is a laid-out report page: conclusion banner → metric cards → sections → evidence blocks → action list → charts. The same in the panel card, full screen, a browser tab or an exported HTML file.
 
-### Version compatibility
+![Insight analysis report](docs/screenshots/output-insight.png)
 
-| Layer | Requirement | What breaks when it is older |
-| --- | --- | --- |
-| DSH | `0.2.2-rc.5` / `0.3.0-rc.2` | Below it, the route-level admission, tool bus and client slots this plugin relies on are incomplete; `0.2.2-rc.5` and `0.3.0-rc.2` are the tested starts of the two version lines. |
-| Node.js | `22` (DSH 0.2 line) / `24.22.3` (DSH 0.3 line) | Matching the host runtime; the plugin spawns the CLI through Node. |
-| Tencent Meeting CLI | `1.1.0` | Reading recording content, searching meetings and todos need `record content` / `meeting search`, added in `1.1.0`. Older versions get a "needs upgrade" state, not silent failures. |
+Charts are chosen by the model from 17 whitelisted types: bar, column, donut, line, area, treemap, flow, architecture, fishbone, mind map, quadrant, network, sankey, venn, table, metrics and more. **Every number comes from the meeting material**; no data, no chart.
 
-**Systems.** Windows 10/11 x64, macOS 12+ (Apple Silicon and Intel), Linux x64 and ARM64. The binary is located inside the installed npm package by its real platform filename, so a supported system is found rather than reported missing.
+![Sprout report](docs/screenshots/output-sprout.png)
 
-**Global install permission.** Installing the component writes to the npm global prefix. On macOS and Linux a system prefix such as `/usr/local` usually needs sudo; if that fails, install `@tencentcloud/tmeet@1.1.0` yourself once and the plugin finds it. The install always starts from a click in the panel — the plugin never installs anything on its own.
+## Why it is safe to use
 
-## Install
-
-Two steps, roughly two minutes.
-
-### 1. Install the plugin
-
-```bash
-dsh plugin add dsh-tencent-meeting
-```
-
-Restart DSH. A Tencent Meeting icon appears in the left sidebar and a **Tencent Meeting** section appears in settings.
-
-When the component is missing, the panel shows a guide screen; press **Install meeting component** once and it runs `npm i -g @tencentcloud/tmeet@1.1.0` with progress shown. Nothing is installed without that click. To do that step yourself instead:
-
-```bash
-npm i -g @tencentcloud/tmeet@1.1.0
-tmeet --version
-```
-
-### 2. Authorise
-
-Open the panel. The first screen detects that you are not signed in and shows a single **Authorise** button. Press it, and the plugin forwards the OAuth device-code link printed by `tmeet auth login`. The browser handles the rest.
-
-The plugin never reads, copies or prints anything under `~/.tmeet`. It only relays the link.
-
-![Authorisation guidance screen](docs/screenshots/auth.png)
-
-## Configuration
-
-### Plugin config
-
-Declared in `src/index.ts` as a Zod `Config` object. Every field has a default, so the plugin works immediately after installation. Values are volatile: the plugin reads them at call time, never inside `apply()`.
-
-| Field | Default | Meaning |
-| --- | --- | --- |
-| `tmeetBinary` | `''` | Explicit path to the `tmeet` executable. Empty means auto-discover: config, then package `dist`, then `PATH`, then the npm global prefix. |
-| `cliVersion` | `'1.1.0'` | CLI version to install or upgrade to when installing. |
-| `requestTimeoutMs` | `20000` | Timeout for a single CLI command, in milliseconds. |
-| `listCacheTtlMs` | `600000` | Lifetime of the meeting-list snapshot, in milliseconds. |
-| `outputSkills` | `['insight', 'minutes-company', 'minutes-investor', 'review', 'qa']` | Which of the six output skills are registered. |
-
-### Settings page
-
-The **Tencent Meeting** section in DSH settings writes user preferences to `$DSH_HOME/plugin-data/dsh-tencent-meeting/prefs.json` (atomic write, falls back to defaults on a read failure, never throws). These are hot-reloadable and separate from the deployment-level `Config`.
-
-| Field | Default | Meaning |
-| --- | --- | --- |
-| `provider` | `''` | Model provider for generated outputs. Empty follows the DSH default model. |
-| `model` | `''` | Model name for generated outputs. Empty follows the DSH default model. |
-| `agentPreset` | `''` | Agent preset to delegate generation to. Empty means a single direct model call; non-empty delegates through the `subagents` service and says so when delegation is unavailable. |
-| `outputSkills` | `['insight', 'minutes-company', 'minutes-investor', 'review', 'qa']` | Which output skills are registered. Changing it unregisters and re-registers the skills. |
-| `notifyOnReady` | `false` | Notify when a generation finishes. |
-
-![Settings page](docs/screenshots/settings.png)
-
-### Skills
-
-Nine skills ship with the plugin. Six of them are controlled by `outputSkills` and can be switched off in settings.
-
-| Skill | Purpose |
-| --- | --- |
-| `tm-schedule` | Answer "what meetings do I have today" from the panel data. |
-| `tm-meeting-brief` | Turn a meeting detail, smart minutes or transcript into a one-page brief. |
-| `tm-meeting-write` | Create or change a meeting with preview, then submit on confirmation. |
-| `tm-output-insight` | Meeting insight: communication behaviour (talk share, listening, facilitation style) with quoted evidence. |
-| `tm-output-company-minutes` | Company-view minutes. |
-| `tm-output-investor-minutes` | Investor-view minutes. |
-| `tm-output-review` | Post-meeting review report. |
-| `tm-output-qa` | Q&A list extracted from the meeting. |
-| `tm-output-sprout` | Sprout report: a multi-angle deep dive rendered as a single-page HTML document. |
-
-## Post-meeting outputs
-
-Six documents, generated with the model or agent preset selected in settings.
-
-| Output | Kind key | What it contains |
-| --- | --- | --- |
-| Meeting insight | `insight` | Communication behaviour: talk share, listening, facilitation style, with quoted evidence and one change to try. |
-| Company-view minutes | `minutes-company` | Decisions, owners, deadlines and follow-ups written for internal circulation. |
-| Investor-view minutes | `minutes-investor` | Business progress, numbers discussed and questions raised, written for an external reader. |
-| Review | `review` | What went well, what did not, and what to change next time. |
-| Q&A list | `qa` | Every question asked and the answer given, as structured pairs. |
-| Sprout report | `sprout` | The meeting treated as a topic and dug into from three to five academic angles: core insight, related stories, writing angles, cross-disciplinary links and open questions. The result is a polished single-page HTML document. |
-
-Source material is the verbatim transcript when available, and the Tencent Meeting smart minutes when it is not. If neither exists, generation stops and says the meeting has no usable material instead of inventing content. One generation run reads at most three meetings, and truncates material beyond 60,000 characters with a note in the output.
-
-![Post-meeting outputs tab](docs/screenshots/outputs.png)
-
-## Security boundaries
-
-- **No credential access.** The plugin does not read, copy or print any file under `~/.tmeet`. Login always runs `tmeet auth login` as a subprocess; only the printed authorisation link is forwarded.
-- **Nothing spawns at load.** `apply()` registers routes, tools, skills and slots. Zero child processes start until a tool call, an HTTP request or a click happens.
-- **Writes are preview-first.** Create, update, cancel, invite, participant edits, per-recording permission requests and in-meeting control all require `confirm: true` after a preview is rendered.
-- **Nothing is installed silently.** The panel asks before anything reaches your machine: press **Install meeting component** once and the plugin runs `npm i -g @tencentcloud/tmeet@1.1.0`, showing progress. Without that click, no install is attempted.
-- **Quota respected.** The Tencent Meeting CLI has a daily call cap. The list reads a local snapshot by default; live data is fetched only when you press **Sync** or open the panel for the first time. The detail page does not prefetch per row.
-- **No stack traces over the wire.** Every API failure returns `{ error, code }` with an appropriate 4xx status.
-
-## Known limitations
-
-| Limitation | Detail |
-| --- | --- |
-| No in-meeting live transcription | The plugin reads recording content after the meeting. There is no real-time subtitle stream. |
-| Cannot read someone else's recording transcript | Viewing another organiser's recording requires owner approval. The panel shows the permission state and offers a request flow; it cannot bypass the approval. |
-| Daily CLI quota | Tencent Meeting enforces a per-day call limit. Exceeding it returns error code `500246`; the panel and the tools report it as a quota error, not as a broken login. |
-| No local meeting database | Unlike some integrations, this plugin stores no meeting mirror on disk. Meeting facts are always read from the CLI. |
+- **Preview before every write.** Create, update, cancel, invite, edit participants, request recording permission — all show what is about to happen; nothing reaches Tencent Meeting until you confirm.
+- **No invented content.** Without a transcript or smart minutes it says so; no filled-in numbers or made-up conclusions.
+- **Your material goes only to your own model.** The meeting text is sent to the model provider you configured in DSH, and only when you click Generate.
+- **No access to your credentials.** The plugin never reads or copies anything under `~/.tmeet`; sign-in is handled by the official Tencent Meeting CLI.
+- **Free and open source.** MIT licence; the code is public on GitHub.
 
 ## FAQ
 
-**The panel says I am not signed in after I authorised.**
-Confirm the CLI itself can see the session: run `tmeet auth status` in a terminal. If that reports signed out, the browser step did not complete. Press **Regenerate link** in the panel and finish the flow in the browser. Switching accounts requires `tmeet auth logout` first; the CLI rejects a second login while one is active.
+**I know nothing about code. Can I use it?**
+Yes. Installing, authorising and generating are all clicks in the UI. Set it up once, and after that you only click "Generate".
 
-**Error: CLI version mismatch.**
-The plugin needs `@tencentcloud/tmeet` `1.1.0`. Older releases lack `record content`, so todos, timeline and the Q&A output cannot work. Run `npm i -g @tencentcloud/tmeet@1.1.0` and reopen the panel.
+**Does it cost anything?**
+The plugin is free and open source. Generating documents uses the model you configured in DeepSeek Harness; charges follow your model account, the same as chatting in DSH.
 
-**Error code `500246`.**
-That is the daily CLI call quota, not a login or permission problem. It resets the next day. Until then, the panel serves the local snapshot and read operations keep working.
+**What is "Install meeting component" the first time?**
+That is the official Tencent Meeting command-line tool the plugin uses to read meetings and transcripts. Click once and wait; you will not need it again. Nothing is installed unless you click it.
 
-**There is no transcript for a meeting.**
-Three different causes look identical in the UI, so the detail page distinguishes them: recording was never enabled, transcription has not finished yet, or the meeting belongs to another organiser and requires approval. Each state shows its own message and, where possible, its own action.
+**Where does my meeting content go?**
+Only to the model provider you selected in DeepSeek Harness, and only when you click Generate. Nowhere else.
 
-**Output generation says it has no material.**
-Neither a transcript nor smart minutes exist for that meeting. The plugin will not fabricate minutes from a title alone.
+**My meeting has no transcript or recording. Can I still use it?**
+Yes. Open the **Transcript** tab, paste the text from the meeting, then go back to **Post-meeting outputs** and generate.
 
-**Does it send my meeting data anywhere?**
-Only to the model provider you configured in DSH settings, and only when you press generate. Meeting data is never sent to Tencent beyond the CLI calls the official client already makes.
+**Which systems are supported?**
+Windows 10/11, macOS 12+, Linux (x64 and ARM64).
 
-## Roadmap
+**Found a bug, or want a feature?**
+Open an issue on [GitHub Issues](https://github.com/ikevss/dsh-tencent-meeting/issues).
 
-Version 1.0 is the current release. Version 2.0 merges the capabilities of the earlier `ikevss/ikevss-tencentmeeting` work: HTML invitation cards, email notification with an ICS calendar attachment, a richer post-meeting review report, and recognition of 17 meeting types. See [ROADMAP.md](ROADMAP.md) for the per-item breakdown of what gets built, why, and what it depends on.
+## Like it? Give it a star ⭐
 
-## Development
+If the plugin saved you from writing one more set of minutes, please [star the repository on GitHub](https://github.com/ikevss/dsh-tencent-meeting). It helps more people find it and keeps it maintained.
+
+---
+
+<details>
+<summary><strong>For the technically curious</strong></summary>
+
+### Requirements and compatibility
+
+| Component | Requirement |
+| --- | --- |
+| DSH | `^0.2.2-rc.5 \|\| ^0.3.0-rc.2` (both the 0.2 and 0.3 lines are supported) |
+| Node.js | `22+` for the DSH 0.2 line; the DSH 0.3 host itself requires `24.22.3+` or `26.13.1+` |
+| Tencent Meeting CLI | `@tencentcloud/tmeet@1.1.0` (installed by one click on "Install meeting component") |
+
+**Platforms.** Windows 10/11 x64, macOS 12+ (Apple Silicon and Intel), Linux x64 and ARM64.
+
+**Global install permission.** Installing the CLI writes to the npm global directory. On macOS/Linux this may need sudo for system directories; or run `npm i -g @tencentcloud/tmeet@1.1.0` yourself and the plugin will find it.
+
+### Configuration
+
+Model, agent preset and output-skill toggles live under **DSH Settings → Tencent Meeting**, stored in `$DSH_HOME/plugin-data/dsh-tencent-meeting/prefs.json`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `provider` / `model` | empty | Model used for generation. Empty follows the DSH default model. |
+| `agentPreset` | empty | Agent preset for delegated generation. Empty means a single model call. |
+| `outputSkills` | all six | Which output skills are registered. |
+| `notifyOnReady` | `false` | Notify when generation completes. |
+
+### Skills and tools
+
+Nine skills: `tm-schedule`, `tm-meeting-brief`, `tm-meeting-write`, plus six `tm-output-*` skills (can be turned off in settings).
+
+Fourteen tools: `tm_status`, `tm_meeting_list`, `tm_meeting_get`, `tm_meeting_create`, `tm_meeting_update`, `tm_meeting_cancel`, `tm_meeting_search`, `tm_record_summary`, `tm_meeting_brief`, `tm_participants`, `tm_output`, `tm_plugin_info`, `tm_review_plan`, `tm_review_participation`. Write tools take `confirm`; without it they do nothing.
+
+### Known limitations
+
+| Limitation | Notes |
+| --- | --- |
+| No live transcription | Reads post-meeting recordings; no real-time caption stream. |
+| Other hosts' recordings | Viewing them needs owner approval; the panel shows status and an apply entry. |
+| Daily CLI quota | Tencent Meeting limits daily calls (`500246`); reported as quota, not as a login failure. |
+| No local meeting database | Meeting facts are read from the CLI; no meeting mirror is stored on disk. |
+
+### Development
 
 ```bash
 npm install
 npm run typecheck     # tsc --noEmit
 npm run build:client  # bundle src/client into lib/client.js
-npm run build         # typecheck + client bundle
-npm run check         # node --check on both bundles
+npm run check         # node --check on both outputs
 ```
 
-Source layout: `src/index.ts` is the entry and Config schema, `src/cli/` wraps the CLI (locate, install, exec, errors, command assembly), `src/services/` holds the domain layer, `src/routes.ts` is the `/tmeet/api` prefix, `src/tools.ts` registers the tools, `src/skills.ts` registers the skills, and `src/client/` is the React half.
+Layout: `src/index.ts` entry and config; `src/cli/` wraps the CLI; `src/services/` domain layer; `src/routes.ts` the `/tmeet/api` prefix routes; `src/tools.ts` tools; `src/skills.ts` skills; `src/client/` the React half.
 
-## Screenshots
+### Changelog and roadmap
 
-All screenshots live in [docs/screenshots](docs/screenshots). They are captured from a real running DSH instance.
+- [CHANGELOG.md](CHANGELOG.md)
+- [ROADMAP.md](ROADMAP.md)
+- Web page: [docs/index.html](docs/index.html)
 
-| File | Shows |
-| --- | --- |
-| `home.png` | Panel home: in-progress and upcoming on the left, history on the right. |
-| `outputs.png` | Post-meeting outputs tab: insight, company minutes, investor minutes, review, Q&A. |
-| `create.png` | Create-meeting dialog: fill in, then confirm. |
-| `settings.png` | The Tencent Meeting section in DSH settings. |
-| `auth.png` | The not-signed-in guidance screen. |
+### Screenshots
 
-## Contact
+All in [docs/screenshots](docs/screenshots), captured from a real DSH session; visible names and organisations are pseudonyms.
 
-Issues, feature requests and questions: [github.com/ikevss/dsh-tencent-meeting](https://github.com/ikevss/dsh-tencent-meeting) · ikevss@qq.com
+### Contact
 
-## License and notices
+Issues and requests: [github.com/ikevss/dsh-tencent-meeting](https://github.com/ikevss/dsh-tencent-meeting) · ikevss@qq.com
 
-MIT. Copyright (c) 2026 ikevss. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+</details>
 
-- This project is not affiliated with, endorsed by or sponsored by Tencent. "Tencent Meeting" and 腾讯会议 are trademarks of their respective owner.
-- The plugin does not redistribute the Tencent Meeting CLI; it invokes a copy installed from the official npm package `@tencentcloud/tmeet`.
-- Screenshots come from a real installation, and any names visible in them have been masked. No meeting content is published.
+## Licence and notices
+
+MIT, copyright ikevss, 2026. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+- Not affiliated with or endorsed by Tencent. "Tencent Meeting" and its marks belong to their owner.
+- The plugin does not redistribute the Tencent Meeting CLI; it calls the one you installed from the official npm package `@tencentcloud/tmeet`.
+- Screenshots come from a real session; visible names are redacted and no meeting content is published.
